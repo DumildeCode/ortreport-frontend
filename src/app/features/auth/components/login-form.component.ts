@@ -15,12 +15,34 @@ interface LoginFormValue {
   selector: 'app-login-form',
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink, PasswordFieldComponent, AuthErrorComponent, AuthSubmitButtonComponent],
+  styles: [
+    `
+      .auth-logo-large {
+        width: 168px;
+        height: auto;
+        max-width: 100%;
+        display: block;
+      }
+      @media (max-width: 600px) {
+        .auth-logo-large {
+          width: 148px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .auth-logo-wrap {
+          animation: none !important;
+        }
+      }
+    `,
+  ],
   template: `
     <div class="login-form" style="animation: fadeIn 0.28s var(--ease)">
-      <div style="margin-bottom:22px">
-        <img src="logo-ligth.png" alt="ORTReport" class="brand-logo logo-light" style="height:24px" />
-        <img src="logo-dark.png" alt="ORTReport" class="brand-logo logo-dark" style="height:24px" />
-        <h1 style="font-size:22px; font-weight:800; letter-spacing:-0.3px; margin-top:14px">Bem-vindo de volta</h1>
+      <div style="margin-bottom:26px">
+        <div class="auth-logo-wrap" style="animation: fadeIn 0.36s var(--ease), pageIn 0.32s var(--ease)">
+          <img src="logo-ligth.png" alt="ORTReport" class="brand-logo logo-light auth-logo-large" />
+          <img src="logo-dark.png" alt="ORTReport" class="brand-logo logo-dark auth-logo-large" />
+        </div>
+        <h1 style="font-size:22px; font-weight:800; letter-spacing:-0.3px; margin-top:18px">Bem-vindo de volta</h1>
         <p class="mini" style="margin-top:6px; font-size:13px">Entre na sua conta para continuar.</p>
       </div>
 

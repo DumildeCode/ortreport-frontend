@@ -1,17 +1,32 @@
 import { Component, Input } from '@angular/core';
+import { AuthTestimonialCarouselComponent } from './auth-testimonial-carousel.component';
+import { Testimonial } from '../../shared/models/testimonial.model';
 
 @Component({
   selector: 'app-auth-layout',
   standalone: true,
+  imports: [AuthTestimonialCarouselComponent],
   template: `
     <div class="auth-viewport">
       <div class="auth-layout">
         <div class="auth-visual" aria-hidden="true">
           <img [src]="image" alt="" class="auth-visual-img" />
+          <div class="auth-visual-gradient" aria-hidden="true"></div>
           <div class="auth-visual-overlay">
             <img src="logo-ligth.png" alt="ORTReport" class="auth-logo logo-light" />
             <img src="logo-dark.png" alt="ORTReport" class="auth-logo logo-dark" />
           </div>
+          @if (showTestimonials) {
+            <div class="auth-testimonial-wrap">
+              <app-auth-testimonial-carousel
+                [testimonials]="testimonials"
+                [autoplay]="true"
+                [interval]="6000"
+                [showIndicators]="true"
+                [pauseOnHover]="true"
+              />
+            </div>
+          }
         </div>
 
         <div class="auth-form-panel">
@@ -67,6 +82,22 @@ import { Component, Input } from '@angular/core';
         align-items: flex-start;
         justify-content: flex-start;
         padding: 28px;
+      }
+      .auth-visual-gradient {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 62%;
+        background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.62) 100%);
+        pointer-events: none;
+      }
+      .auth-testimonial-wrap {
+        position: absolute;
+        left: 28px;
+        right: 28px;
+        bottom: 28px;
+        z-index: 2;
       }
       .auth-logo {
         height: 26px;
@@ -143,8 +174,13 @@ import { Component, Input } from '@angular/core';
           overflow: visible;
         }
         .auth-visual {
-          height: 200px;
-          min-height: 200px;
+          height: 320px;
+          min-height: 320px;
+        }
+        .auth-testimonial-wrap {
+          left: 20px;
+          right: 20px;
+          bottom: 20px;
         }
         .auth-form-panel {
           height: auto;
@@ -159,14 +195,19 @@ import { Component, Input } from '@angular/core';
       }
       @media (max-width: 600px) {
         .auth-visual {
-          height: 160px;
-          min-height: 160px;
+          height: 220px;
+          min-height: 220px;
         }
         .auth-visual-overlay {
           padding: 20px;
         }
         .auth-logo {
           height: 22px;
+        }
+        .auth-testimonial-wrap {
+          left: 16px;
+          right: 16px;
+          bottom: 16px;
         }
         .auth-form-inner {
           max-width: 100%;
@@ -183,4 +224,42 @@ import { Component, Input } from '@angular/core';
 })
 export class AuthLayoutComponent {
   @Input() image = 'login.png';
+  @Input() showTestimonials = true;
+  @Input() testimonials: readonly Testimonial[] = [
+    {
+      id: '1',
+      quote: 'Com o ORTReport conseguimos centralizar a nossa operação e acompanhar a informação financeira num único lugar.',
+      author: 'Ana Silva',
+      role: 'Directora Financeira',
+      company: 'Kianda Trading',
+    },
+    {
+      id: '2',
+      quote: 'A facturação ficou mais rápida e segura. O controlo de documentos e SAF-T simplificou a nossa rotina.',
+      author: 'Mário Kiala',
+      role: 'Gestor Comercial',
+      company: 'Luanda Distribuição',
+    },
+    {
+      id: '3',
+      quote: 'O dashboard dá-nos visão imediata do stock e tesouraria. Decisões mais rápidas todos os dias.',
+      author: 'Rita Camões',
+      role: 'Sócia-Gerente',
+      company: 'Benguela Logística',
+    },
+    {
+      id: '4',
+      quote: 'Integração entre CRM, vendas e contabilidade sem fricção. Finalmente um ERP pensado para Angola.',
+      author: 'Paulo Neto',
+      role: 'Administrador',
+      company: 'Huíla Serviços',
+    },
+    {
+      id: '5',
+      quote: 'O suporte e a segurança do ORTReport trouxeram confiança para toda a equipa administrativa.',
+      author: 'Edivana Vunge',
+      role: 'Responsável Administrativa',
+      company: 'ORTReport Demo',
+    },
+  ];
 }
