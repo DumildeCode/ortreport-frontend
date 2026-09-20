@@ -114,7 +114,7 @@ import { Testimonial } from '../../shared/models/testimonial.model';
         height: 100vh;
         height: 100dvh;
         margin: 0;
-        padding: 0;
+        padding: 16px;
         overflow: hidden;
         background: var(--surface);
         display: flex;
@@ -122,9 +122,12 @@ import { Testimonial } from '../../shared/models/testimonial.model';
       .auth-image-frame {
         position: relative;
         flex: 1;
+        width: 100%;
+        height: 100%;
+        border-radius: 16px;
         overflow: hidden;
+        border: 1px solid var(--border);
         background: var(--surface-3);
-        border-left: 1px solid var(--border);
       }
       .auth-image {
         width: 100%;
@@ -143,17 +146,12 @@ import { Testimonial } from '../../shared/models/testimonial.model';
       }
       .auth-testimonial-wrap {
         position: absolute;
-        left: 24px;
-        right: 24px;
+        left: 20px;
+        right: 20px;
         bottom: 32px;
         z-index: 1;
       }
 
-      @media (max-width: 1100px) {
-        .auth-frame {
-          grid-template-columns: 46% 54%;
-        }
-      }
       @media (max-width: 900px) {
         .auth-viewport {
           position: relative;
@@ -182,14 +180,14 @@ import { Testimonial } from '../../shared/models/testimonial.model';
         .auth-image-panel {
           order: 2;
           width: 100%;
-          height: 260px;
-          min-height: 260px;
-          border-left: none;
-          border-top: 1px solid var(--border);
+          height: 280px;
+          min-height: 280px;
+          padding: 0 16px 16px;
         }
         .auth-image-frame {
-          height: 260px;
+          height: 100%;
           min-height: 260px;
+          border-radius: 16px;
         }
         .auth-form-inner {
           margin: 0 auto;
@@ -208,8 +206,9 @@ import { Testimonial } from '../../shared/models/testimonial.model';
           overflow-x: hidden;
         }
         .auth-image-panel {
-          height: 200px;
-          min-height: 200px;
+          height: 220px;
+          min-height: 220px;
+          padding: 0 12px 12px;
         }
         .auth-image-frame {
           height: 200px;
