@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, computed, inject } from '@angular/core';
+import { Component, EventEmitter, Output, computed, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ModuleNavigation } from '../../core/config/module-navigation.config';
 import { PermissionService } from '../../core/services/permission.service';
@@ -8,15 +8,15 @@ import { PermissionService } from '../../core/services/permission.service';
   standalone: true,
   imports: [RouterLink, RouterLinkActive],
   template: `
-    <aside class="sidebar" [class.collapsed]="collapsed">
-      <button class="side-toggle" (click)="toggle.emit()" [title]="collapsed ? 'Expandir' : 'Colapsar'" type="button">
-        <i [class]="collapsed ? 'fa-solid fa-chevron-right' : 'fa-solid fa-chevron-left'"></i>
+    <aside class="sidebar" [class.collapsed]="collapsed()">
+      <button class="side-toggle" (click)="toggle.emit()" [title]="collapsed() ? 'Expandir' : 'Colapsar'" type="button">
+        <i [class]="collapsed() ? 'fa-solid fa-chevron-right' : 'fa-solid fa-chevron-left'"></i>
       </button>
 
       <div class="side-head">
-        <div class="sh-icon"><i [class]="'fa-solid ' + module.icon"></i></div>
+        <div class="sh-icon"><i [class]="'fa-solid ' + module().icon"></i></div>
         <div class="side-head-text">
-          <div class="sh-title">{{ module.label }}</div>
+          <div class="sh-title">{{ module().label }}</div>
           <div class="sh-sub">{{ visibleSidebar().length }} submódulos</div>
         </div>
       </div>
@@ -45,13 +45,13 @@ import { PermissionService } from '../../core/services/permission.service';
   `,
 })
 export class ModuleSidebarComponent {
-  @Input({ required: true }) module!: ModuleNavigation;
-  @Input() collapsed = false;
+  module = input.required<ModuleNavigation>();
+  collapsed = input<boolean>(false);
   @Output() toggle = new EventEmitter<void>();
 
   private readonly permissions = inject(PermissionService);
 
   readonly visibleSidebar = computed(() =>
-    this.module.sidebar.filter((item) => !item.requiredPermission || this.permissions.hasPermission(item.requiredPermission)),
+    this.module().sidebar.filter((item) => !item.requiredPermission || this.permissions.hasPermission(item.requiredPermission)),
   );
 }
