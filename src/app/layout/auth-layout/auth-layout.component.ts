@@ -8,35 +8,33 @@ import { Testimonial } from '../../shared/models/testimonial.model';
   imports: [AuthTestimonialCarouselComponent],
   template: `
     <div class="auth-viewport">
-      <div class="auth-layout">
-        <div class="auth-visual" aria-hidden="true">
-          <img [src]="image" alt="" class="auth-visual-img" />
-          <div class="auth-visual-gradient" aria-hidden="true"></div>
-          <div class="auth-visual-overlay">
-            <img src="logo-ligth.png" alt="ORTReport" class="auth-logo logo-light" />
-            <img src="logo-dark.png" alt="ORTReport" class="auth-logo logo-dark" />
-          </div>
-          @if (showTestimonials) {
-            <div class="auth-testimonial-wrap">
-              <app-auth-testimonial-carousel
-                [testimonials]="testimonials"
-                [autoplay]="true"
-                [interval]="6000"
-                [showIndicators]="true"
-                [pauseOnHover]="true"
-              />
-            </div>
-          }
-        </div>
-
+      <div class="auth-frame">
         <div class="auth-form-panel">
           <div class="auth-form-inner">
-            <div class="auth-content" style="animation: fadeIn 0.32s var(--ease), pageIn 0.28s var(--ease)">
+            <div class="auth-content">
               <ng-content />
             </div>
             <footer class="auth-footer">
               <span>© ORTReport</span>
             </footer>
+          </div>
+        </div>
+
+        <div class="auth-image-panel" aria-hidden="true">
+          <div class="auth-image-frame">
+            <img [src]="image" alt="" class="auth-image" />
+            <div class="auth-image-gradient" aria-hidden="true"></div>
+            @if (showTestimonials && testimonials.length > 0) {
+              <div class="auth-testimonial-wrap">
+                <app-auth-testimonial-carousel
+                  [testimonials]="testimonials"
+                  [autoplay]="true"
+                  [interval]="6000"
+                  [showIndicators]="true"
+                  [pauseOnHover]="true"
+                />
+              </div>
+            }
           </div>
         </div>
       </div>
@@ -45,85 +43,33 @@ import { Testimonial } from '../../shared/models/testimonial.model';
   styles: [
     `
       .auth-viewport {
-        position: fixed;
-        inset: 0;
-        height: 100vh;
-        height: 100dvh;
-        overflow: hidden;
-        background: var(--bg);
-        z-index: 300;
-      }
-      .auth-layout {
+        min-height: 100vh;
+        min-height: 100dvh;
         display: grid;
-        grid-template-columns: 50% 50%;
-        height: 100vh;
-        height: 100dvh;
+        place-items: center;
+        padding: 32px;
+        background: var(--bg);
+        overflow: hidden;
+      }
+      .auth-frame {
+        width: 100%;
+        max-width: 1020px;
+        height: min(680px, 86vh);
+        min-height: 560px;
+        display: grid;
+        grid-template-columns: 48% 52%;
+        border: 1px solid var(--border);
+        border-radius: 24px;
         overflow: hidden;
         background: var(--surface);
-      }
-      .auth-visual {
-        position: relative;
-        height: 100vh;
-        height: 100dvh;
-        overflow: hidden;
-        background: var(--surface-3);
-      }
-      .auth-visual-img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-      }
-      .auth-visual-overlay {
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(180deg, rgba(15, 41, 66, 0.1) 0%, rgba(15, 41, 66, 0.22) 100%);
-        display: flex;
-        align-items: flex-start;
-        justify-content: flex-start;
-        padding: 28px;
-      }
-      .auth-visual-gradient {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 62%;
-        background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.62) 100%);
-        pointer-events: none;
-      }
-      .auth-testimonial-wrap {
-        position: absolute;
-        left: 28px;
-        right: 28px;
-        bottom: 28px;
-        z-index: 2;
-      }
-      .auth-logo {
-        height: 26px;
-        width: auto;
-        filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.18));
-      }
-      .logo-light {
-        display: block;
-      }
-      .logo-dark {
-        display: none;
-      }
-      [data-theme='dark'] .logo-light {
-        display: none;
-      }
-      [data-theme='dark'] .logo-dark {
-        display: block;
+        box-shadow: var(--shadow-xl);
       }
       .auth-form-panel {
-        height: 100vh;
-        height: 100dvh;
+        background: var(--surface);
         overflow-y: auto;
         overflow-x: hidden;
         display: flex;
         justify-content: center;
-        background: var(--surface);
         scrollbar-width: thin;
       }
       .auth-form-panel::-webkit-scrollbar {
@@ -135,83 +81,121 @@ import { Testimonial } from '../../shared/models/testimonial.model';
       }
       .auth-form-inner {
         width: 100%;
-        max-width: 400px;
-        padding: 36px 28px 24px;
+        max-width: 380px;
+        padding: 36px 32px 24px;
         margin: auto 0;
         display: flex;
         flex-direction: column;
-        gap: 0;
       }
       .auth-content {
-        flex: 1;
+        animation: fadeIn 0.32s var(--ease), pageIn 0.28s var(--ease);
       }
       .auth-footer {
-        margin-top: 28px;
+        margin-top: 24px;
         text-align: center;
         font-size: 11px;
         color: var(--muted-2);
-        letter-spacing: 0.2px;
+      }
+      .auth-image-panel {
+        background: var(--surface);
+        padding: 12px;
+        overflow: hidden;
+        display: flex;
+      }
+      .auth-image-frame {
+        position: relative;
+        flex: 1;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        background: var(--surface-3);
+      }
+      .auth-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .auth-image-gradient {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 58%;
+        background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.6) 100%);
+        pointer-events: none;
+      }
+      .auth-testimonial-wrap {
+        position: absolute;
+        left: 20px;
+        right: 20px;
+        bottom: 20px;
+        z-index: 1;
       }
 
       @media (max-width: 1100px) {
-        .auth-layout {
-          grid-template-columns: 46% 54%;
+        .auth-frame {
+          max-width: 920px;
         }
       }
       @media (max-width: 900px) {
         .auth-viewport {
-          position: relative;
-          height: auto;
+          padding: 16px;
+          place-items: start center;
+          overflow: auto;
           min-height: 100vh;
           min-height: 100dvh;
-          overflow: visible;
         }
-        .auth-layout {
+        .auth-frame {
           grid-template-columns: 1fr;
           height: auto;
-          min-height: 100vh;
-          min-height: 100dvh;
-          overflow: visible;
+          max-height: none;
+          min-height: auto;
+          max-width: 480px;
         }
-        .auth-visual {
-          height: 320px;
-          min-height: 320px;
+        .auth-image-panel {
+          order: 2;
+          padding: 0 12px 12px;
+          min-height: 220px;
         }
-        .auth-testimonial-wrap {
-          left: 20px;
-          right: 20px;
-          bottom: 20px;
+        .auth-image-frame {
+          min-height: 220px;
+          height: 220px;
         }
         .auth-form-panel {
-          height: auto;
+          order: 1;
+          min-height: auto;
           overflow: visible;
-          justify-content: center;
-          padding: 12px 0;
         }
         .auth-form-inner {
           margin: 0 auto;
-          padding: 24px 20px;
+          padding: 28px 24px 20px;
         }
       }
       @media (max-width: 600px) {
-        .auth-visual {
-          height: 220px;
-          min-height: 220px;
+        .auth-viewport {
+          padding: 0;
+          background: var(--surface);
         }
-        .auth-visual-overlay {
-          padding: 20px;
+        .auth-frame {
+          border: none;
+          border-radius: 0;
+          box-shadow: none;
+          max-width: 100%;
+          min-height: 100vh;
+          min-height: 100dvh;
+          height: auto;
         }
-        .auth-logo {
-          height: 22px;
-        }
-        .auth-testimonial-wrap {
-          left: 16px;
-          right: 16px;
-          bottom: 16px;
+        .auth-image-panel {
+          display: none;
         }
         .auth-form-inner {
           max-width: 100%;
-          padding: 20px 16px;
+          padding: 24px 20px;
+        }
+        .auth-form-panel {
+          justify-content: flex-start;
+          padding-top: 8px;
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -229,35 +213,40 @@ export class AuthLayoutComponent {
     {
       id: '1',
       quote: 'Com o ORTReport conseguimos centralizar a nossa operação e acompanhar a informação financeira num único lugar.',
-      author: 'Ana Silva',
+      rating: 5,
+      authorName: 'Ana Silva',
       role: 'Directora Financeira',
       company: 'Kianda Trading',
     },
     {
       id: '2',
       quote: 'A facturação ficou mais rápida e segura. O controlo de documentos e SAF-T simplificou a nossa rotina.',
-      author: 'Mário Kiala',
+      rating: 5,
+      authorName: 'Mário Kiala',
       role: 'Gestor Comercial',
       company: 'Luanda Distribuição',
     },
     {
       id: '3',
       quote: 'O dashboard dá-nos visão imediata do stock e tesouraria. Decisões mais rápidas todos os dias.',
-      author: 'Rita Camões',
+      rating: 4,
+      authorName: 'Rita Camões',
       role: 'Sócia-Gerente',
       company: 'Benguela Logística',
     },
     {
       id: '4',
       quote: 'Integração entre CRM, vendas e contabilidade sem fricção. Finalmente um ERP pensado para Angola.',
-      author: 'Paulo Neto',
+      rating: 5,
+      authorName: 'Paulo Neto',
       role: 'Administrador',
       company: 'Huíla Serviços',
     },
     {
       id: '5',
       quote: 'O suporte e a segurança do ORTReport trouxeram confiança para toda a equipa administrativa.',
-      author: 'Edivana Vunge',
+      rating: 5,
+      authorName: 'Edivana Vunge',
       role: 'Responsável Administrativa',
       company: 'ORTReport Demo',
     },
