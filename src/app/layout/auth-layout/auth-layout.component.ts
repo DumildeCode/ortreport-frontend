@@ -42,29 +42,42 @@ import { Testimonial } from '../../shared/models/testimonial.model';
   `,
   styles: [
     `
+      :host {
+        display: block;
+      }
       .auth-viewport {
-        min-height: 100vh;
-        min-height: 100dvh;
-        display: grid;
-        place-items: center;
-        padding: 32px;
-        background: var(--bg);
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        width: 100dvw;
+        height: 100vh;
+        height: 100dvh;
+        margin: 0;
+        padding: 0;
         overflow: hidden;
+        background: var(--surface);
       }
       .auth-frame {
         width: 100%;
-        max-width: 1020px;
-        height: min(680px, 86vh);
-        min-height: 560px;
+        height: 100vh;
+        height: 100dvh;
+        margin: 0;
+        padding: 0;
+        max-width: none;
+        max-height: none;
         display: grid;
         grid-template-columns: 48% 52%;
         border: 1px solid var(--border);
-        border-radius: 24px;
+        border-radius: 0;
         overflow: hidden;
         background: var(--surface);
-        box-shadow: var(--shadow-xl);
       }
       .auth-form-panel {
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        margin: 0;
+        padding: 0;
         background: var(--surface);
         overflow-y: auto;
         overflow-x: hidden;
@@ -97,14 +110,20 @@ import { Testimonial } from '../../shared/models/testimonial.model';
         color: var(--muted-2);
       }
       .auth-image-panel {
-        background: var(--surface);
-        padding: 12px;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        margin: 0;
+        padding: 16px;
         overflow: hidden;
+        background: var(--surface);
         display: flex;
       }
       .auth-image-frame {
         position: relative;
         flex: 1;
+        width: 100%;
+        height: 100%;
         border-radius: 16px;
         overflow: hidden;
         border: 1px solid var(--border);
@@ -129,43 +148,46 @@ import { Testimonial } from '../../shared/models/testimonial.model';
         position: absolute;
         left: 20px;
         right: 20px;
-        bottom: 20px;
+        bottom: 32px;
         z-index: 1;
       }
 
-      @media (max-width: 1100px) {
-        .auth-frame {
-          max-width: 920px;
-        }
-      }
       @media (max-width: 900px) {
         .auth-viewport {
-          padding: 16px;
-          place-items: start center;
-          overflow: auto;
+          position: relative;
+          width: 100%;
+          height: auto;
           min-height: 100vh;
           min-height: 100dvh;
+          overflow: auto;
         }
         .auth-frame {
           grid-template-columns: 1fr;
+          width: 100%;
           height: auto;
-          max-height: none;
-          min-height: auto;
-          max-width: 480px;
-        }
-        .auth-image-panel {
-          order: 2;
-          padding: 0 12px 12px;
-          min-height: 220px;
-        }
-        .auth-image-frame {
-          min-height: 220px;
-          height: 220px;
+          min-height: 100vh;
+          min-height: 100dvh;
+          border: none;
+          border-radius: 0;
         }
         .auth-form-panel {
           order: 1;
+          width: 100%;
+          height: auto;
           min-height: auto;
           overflow: visible;
+        }
+        .auth-image-panel {
+          order: 2;
+          width: 100%;
+          height: 280px;
+          min-height: 280px;
+          padding: 0 16px 16px;
+        }
+        .auth-image-frame {
+          height: 100%;
+          min-height: 260px;
+          border-radius: 16px;
         }
         .auth-form-inner {
           margin: 0 auto;
@@ -174,28 +196,37 @@ import { Testimonial } from '../../shared/models/testimonial.model';
       }
       @media (max-width: 600px) {
         .auth-viewport {
-          padding: 0;
-          background: var(--surface);
+          width: 100%;
+          max-width: 100vw;
+          overflow-x: hidden;
         }
         .auth-frame {
-          border: none;
-          border-radius: 0;
-          box-shadow: none;
-          max-width: 100%;
-          min-height: 100vh;
-          min-height: 100dvh;
-          height: auto;
+          width: 100%;
+          max-width: 100vw;
+          overflow-x: hidden;
         }
         .auth-image-panel {
-          display: none;
+          height: 220px;
+          min-height: 220px;
+          padding: 0 12px 12px;
+        }
+        .auth-image-frame {
+          height: 200px;
+          min-height: 200px;
+        }
+        .auth-testimonial-wrap {
+          left: 16px;
+          right: 16px;
+          bottom: 16px;
         }
         .auth-form-inner {
           max-width: 100%;
           padding: 24px 20px;
         }
         .auth-form-panel {
-          justify-content: flex-start;
-          padding-top: 8px;
+          width: 100%;
+          max-width: 100vw;
+          overflow-x: hidden;
         }
       }
       @media (prefers-reduced-motion: reduce) {
