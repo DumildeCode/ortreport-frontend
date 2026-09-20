@@ -1,0 +1,143 @@
+import { Component, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
+import { PasswordFieldComponent } from '../../../shared/components/auth/password-field.component';
+import { AuthErrorComponent } from '../../../shared/components/auth/auth-error.component';
+import { AuthSubmitButtonComponent } from '../../../shared/components/auth/auth-submit-button.component';
+
+interface LoginFormValue {
+  email: string;
+  password: string;
+}
+
+@Component({
+  selector: 'app-login-form',
+  standalone: true,
+  imports: [ReactiveFormsModule, RouterLink, PasswordFieldComponent, AuthErrorComponent, AuthSubmitButtonComponent],
+  template: `
+    <div class="login-form" style="animation: fadeIn 0.28s var(--ease)">
+      <div style="margin-bottom:22px">
+        <img src="logo-ligth.png" alt="ORTReport" class="brand-logo logo-light" style="height:24px" />
+        <img src="logo-dark.png" alt="ORTReport" class="brand-logo logo-dark" style="height:24px" />
+        <h1 style="font-size:22px; font-weight:800; letter-spacing:-0.3px; margin-top:14px">Bem-vindo de volta</h1>
+        <p class="mini" style="margin-top:6px; font-size:13px">Entre na sua conta para continuar.</p>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate style="display:flex; flex-direction:column; gap:16px" aria-label="Formulário de login">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="nome@empresa.ao"
+            autocomplete="email"
+            required
+            [attr.aria-invalid]="emailControl.invalid && emailControl.touched ? 'true' : null"
+            aria-describedby="email-error"
+          />
+          @if (emailControl.invalid && emailControl.touched) {
+            <p id="email-error" class="mini" style="color:var(--red); margin-top:4px" role="alert">
+              @if (emailControl.hasError('required')) {
+                Email é obrigatório.
+              } @else if (emailControl.hasError('email')) {
+                Email inválido.
+              }
+            </p>
+          }
+        </div>
+
+        <div>
+          <app-password-field
+            label="Palavra-passe"
+            inputId="password"
+            placeholder="••••••••"
+            autocomplete="current-password"
+            [value]="passwordControl.value"
+            (valueChange)="passwordControl.setValue($event); passwordControl.markAsTouched()"
+            [hasError]="passwordControl.invalid && passwordControl.touched"
+          />
+          @if (passwordControl.invalid && passwordControl.touched) {
+            <p class="mini" style="color:var(--red); margin-top:4px" role="alert">Palavra-passe é obrigatória.</p>
+          }
+          <div style="text-align:right; margin-top:8px">
+            <a routerLink="/request-code" style="font-size:12px; color:var(--blue); text-decoration:none">Esqueceu-se da palavra-passe?</a>
+          </div>
+        </div>
+
+        <app-auth-error [message]="error()" />
+
+        <app-auth-submit-button label="Entrar" loadingLabel="Entrando..." [loading]="loading()" [disabled]="form.invalid || loading()" />
+      </form>
+
+      <p class="mini" style="text-align:center; margin-top:18px">
+        Ainda não tem uma conta?
+        <a routerLink="/register" style="color:var(--blue); font-weight:600; text-decoration:none">Criar conta</a>
+      </p>
+    </div>
+  `,
+})
+export class LoginFormComponent {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  loading = signal(false);
+  error = signal<string | null>(null);
+
+  form: FormGroup<{ email: FormControl<string>; password: FormControl<string> }> = new FormGroup({
+    email: new FormControl<string>('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
+    password: new FormControl<string>('', { nonNullable: true, validators: [Validators.required] }),
+  });
+
+  get emailControl(): FormControl<string> {
+    return this.form.controls.email;
+  }
+
+  get passwordControl(): FormControl<string> {
+    return this.form.controls.password;
+  }
+
+  submit(): void {
+    if (this.form.invalid || this.loading()) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    this.error.set(null);
+    this.loading.set(true);
+    const value: LoginFormValue = this.form.getRawValue();
+
+    this.auth.login(value.email, value.password).subscribe({
+      next: (res) => {
+        this.loading.set(false);
+        if (res.requiresTwoFactor) {
+          void this.router.navigate(['/two-factor'], { state: { challenge: res.challenge } });
+        } else {
+          void this.router.navigateByUrl('/dashboard');
+        }
+      },
+      error: (err: unknown) => {
+        this.loading.set(false);
+        this.error.set(this.toMessage(err));
+      },
+    });
+  }
+
+  private toMessage(err: unknown): string {
+    if (err !== null && typeof err === 'object' && 'message' in err) {
+      const m = (err as { message: unknown }).message;
+      if (typeof m === 'string') {
+        if (m.toLowerCase().includes('network') || m.toLowerCase().includes('ligar')) return 'Não foi possível ligar ao servidor. Tente novamente.';
+        return m;
+      }
+    }
+    if (err !== null && typeof err === 'object' && 'status' in err) {
+      const status = (err as { status: unknown }).status;
+      if (status === 401) return 'Email ou palavra-passe inválidos.';
+      if (status === 403) return 'Acesso negado.';
+      if (status === 429) return 'Demasiadas tentativas. Tente novamente mais tarde.';
+      if (status === 0) return 'Não foi possível ligar ao servidor. Tente novamente.';
+    }
+    return 'Email ou palavra-passe inválidos.';
+  }
+}

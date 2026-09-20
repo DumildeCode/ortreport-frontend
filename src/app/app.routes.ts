@@ -11,6 +11,14 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/login.page').then((m) => m.LoginPage),
   },
   {
+    path: 'register',
+    loadComponent: () => import('./features/auth/register.page').then((m) => m.RegisterPage),
+  },
+  {
+    path: 'request-code',
+    loadComponent: () => import('./features/auth/request-code.page').then((m) => m.RequestCodePage),
+  },
+  {
     path: 'two-factor',
     canActivate: [twoFactorGuard],
     loadComponent: () => import('./features/auth/two-factor/two-factor-challenge.page').then((m) => m.TwoFactorChallengePage),
