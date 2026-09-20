@@ -1,27 +1,38 @@
 import { Routes } from '@angular/router';
 import { AppShellComponent } from './layout/app-shell/app-shell.component';
 import { PlatformAdminShellComponent } from './platform-admin/layout/platform-admin-shell.component';
+import { AuthShellComponent } from './features/auth/auth-shell.component';
 import { authGuard } from './core/guards/auth.guard';
 import { platformAdminGuard } from './platform-admin/services/platform-admin.guard';
 import { twoFactorGuard } from './core/guards/two-factor.guard';
 
 export const routes: Routes = [
   {
-    path: 'login',
-    loadComponent: () => import('./features/auth/login.page').then((m) => m.LoginPage),
-  },
-  {
-    path: 'register',
-    loadComponent: () => import('./features/auth/register.page').then((m) => m.RegisterPage),
-  },
-  {
-    path: 'request-code',
-    loadComponent: () => import('./features/auth/request-code.page').then((m) => m.RequestCodePage),
-  },
-  {
-    path: 'two-factor',
-    canActivate: [twoFactorGuard],
-    loadComponent: () => import('./features/auth/two-factor/two-factor-challenge.page').then((m) => m.TwoFactorChallengePage),
+    path: '',
+    component: AuthShellComponent,
+    children: [
+      {
+        path: 'login',
+        loadComponent: () => import('./features/auth/components/login-form.component').then((m) => m.LoginFormComponent),
+        data: { animation: 'login', image: 'login.png' },
+      },
+      {
+        path: 'register',
+        loadComponent: () => import('./features/auth/components/register-form.component').then((m) => m.RegisterFormComponent),
+        data: { animation: 'register', image: 'register.png' },
+      },
+      {
+        path: 'request-code',
+        loadComponent: () => import('./features/auth/components/request-code-form.component').then((m) => m.RequestCodeFormComponent),
+        data: { animation: 'request-code', image: 'login.png' },
+      },
+      {
+        path: 'two-factor',
+        canActivate: [twoFactorGuard],
+        loadComponent: () => import('./features/auth/two-factor/two-factor-challenge-form.component').then((m) => m.TwoFactorChallengeFormComponent),
+        data: { animation: 'two-factor', image: 'login.png' },
+      },
+    ],
   },
   {
     path: 'two-factor/setup',

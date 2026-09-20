@@ -52,6 +52,12 @@
   --shadow-dock: 0 12px 40px rgba(15, 41, 66, 0.14), 0 4px 12px rgba(15, 41, 66, 0.06);
   --shadow-float: 0 8px 32px rgba(15, 41, 66, 0.1), 0 2px 8px rgba(15, 41, 66, 0.05);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-fast: 140ms;
+  --motion-normal: 200ms;
+  --motion-slow: 280ms;
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-decelerated: cubic-bezier(0, 0, 0, 1);
   --bottom-h: 64px;
   --sidebar-w: 250px;
   --sidebar-gap: 18px;
