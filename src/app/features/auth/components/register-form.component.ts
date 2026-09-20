@@ -15,6 +15,17 @@ import { AuthSubmitButtonComponent } from '../../../shared/components/auth/auth-
         width: 168px;
         height: auto;
         max-width: 100%;
+      }
+      .auth-logo-large.logo-light {
+        display: block;
+      }
+      .auth-logo-large.logo-dark {
+        display: none;
+      }
+      :host-context([data-theme='dark']) .auth-logo-large.logo-light {
+        display: none;
+      }
+      :host-context([data-theme='dark']) .auth-logo-large.logo-dark {
         display: block;
       }
       @media (max-width: 600px) {
