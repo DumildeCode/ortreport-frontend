@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORTReport — ERP Angolano AGT</title>
+<link rel="icon" type="image/png" href="assets/logo-dark.png">
+<link rel="apple-touch-icon" href="assets/logo-dark.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ TOPBAR ============ -->
+<header class="topbar">
+  <div class="brand">
+    <img src="assets/logo-ligth.png" alt="ORTReport" class="brand-logo logo-light" width="170" height="46">
+    <img src="assets/logo-dark.png" alt="ORTReport" class="brand-logo logo-dark" width="170" height="46">
+  </div>
+
+  <div class="global-search" onclick="openCommandPalette()">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="text" placeholder="Pesquisar cliente, factura, conta, lançamento..." readonly style="cursor:pointer">
+    <div class="kbd"><span>Ctrl</span><span>K</span></div>
+  </div>
+
+  <div class="top-right">
+    <div class="company-pill" onclick="showCompanySwitcher()">
+      <i class="fa-solid fa-circle dot"></i> <span id="companyName">Kianda Trading Lda</span>
+      <i class="fa-solid fa-chevron-down" style="font-size:9px;opacity:.6"></i>
+    </div>
+    <button class="theme-btn" onclick="toggleTheme()" title="Alternar tema" id="themeBtn">
+      <i class="fa-solid fa-moon" id="themeIcon"></i>
+    </button>
+    <button class="icon-btn" onclick="showNotifications()" title="Notificações"><i class="fa-regular fa-bell"></i><span class="dot"></span></button>
+    <button class="icon-btn" onclick="navigate('ia','workspace')" title="Copilot IA"><i class="fa-regular fa-comment-dots"></i></button>
+    <div class="avatar" onclick="showProfile()" title="Edivana · Admin">EV</div>
+  </div>
+</header>
+
+<!-- ============ LAYOUT ============ -->
+<div class="layout" id="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content" id="content"></main>
+</div>
+
+<!-- ============ BOTTOM NAVIGATION ============ -->
+<div class="bottom-nav-wrap">
+  <nav class="bottom-nav" id="bottomNav"></nav>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<div id="modalRoot"></div>
+
+</body>
+ <script src="js/script.js"></script>
+</html>
