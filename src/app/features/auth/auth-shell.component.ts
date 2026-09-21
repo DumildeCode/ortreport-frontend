@@ -1,48 +1,20 @@
-import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, signal, OnInit } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
-import { trigger, transition, style, animate, query, group } from '@angular/animations';
 import { AuthTestimonialCarouselComponent } from '../../layout/auth-layout/auth-testimonial-carousel.component';
 import { Testimonial } from '../../shared/models/testimonial.model';
-
-const authTransition = trigger('authTransition', [
-  transition('* <=> *', [
-    query(':enter, :leave', [style({ position: 'absolute', width: '100%' })], { optional: true }),
-    group([
-      query(
-        ':leave',
-        [animate('180ms cubic-bezier(0.16,1,0.3,1)', style({ opacity: 0, transform: 'translateY(6px)' }))],
-        { optional: true },
-      ),
-      query(
-        ':enter',
-        [
-          style({ opacity: 0, transform: 'translateY(6px)' }),
-          animate('220ms cubic-bezier(0.16,1,0.3,1)', style({ opacity: 1, transform: 'translateY(0)' })),
-        ],
-        { optional: true },
-      ),
-    ]),
-  ]),
-]);
-
-const imageTransition = trigger('imageTransition', [
-  transition(':enter', [style({ opacity: 0 }), animate('280ms cubic-bezier(0.16,1,0.3,1)', style({ opacity: 1 }))]),
-  transition(':leave', [animate('280ms cubic-bezier(0.16,1,0.3,1)', style({ opacity: 0 }))]),
-]);
 
 @Component({
   selector: 'app-auth-shell',
   standalone: true,
   imports: [RouterOutlet, AuthTestimonialCarouselComponent],
-  animations: [authTransition, imageTransition],
   template: `
     <div class="auth-viewport">
       <div class="auth-frame">
         <div class="auth-form-panel">
           <div class="auth-form-inner">
-            <div class="auth-content-wrapper" [@authTransition]="prepareRoute(outlet)">
-              <router-outlet #outlet="outlet" (activate)="onActivate()" />
+            <div class="auth-content">
+              <router-outlet (activate)="onActivate()" />
             </div>
             <footer class="auth-footer">
               <span>© ORTReport</span>
@@ -52,15 +24,13 @@ const imageTransition = trigger('imageTransition', [
 
         <div class="auth-image-panel" aria-hidden="true">
           <div class="auth-image-frame">
-            @for (img of [currentImage()]; track img) {
-              <img [@imageTransition] [src]="img" alt="" class="auth-image" />
-            }
+            <img [src]="currentImage()" alt="" class="auth-image" />
             <div class="auth-image-gradient" aria-hidden="true"></div>
             @if (testimonials.length > 0) {
               <div class="auth-testimonial-wrap">
                 <app-auth-testimonial-carousel
                   [testimonials]="testimonials"
-                  [autoplay]="!reducedMotion"
+                  [autoplay]="true"
                   [interval]="6000"
                   [showIndicators]="true"
                   [pauseOnHover]="true"
@@ -131,11 +101,9 @@ const imageTransition = trigger('imageTransition', [
         margin: auto 0;
         display: flex;
         flex-direction: column;
-        min-height: 0;
       }
-      .auth-content-wrapper {
-        position: relative;
-        min-height: 320px;
+      .auth-content {
+        animation: fadeIn 0.28s var(--ease);
       }
       .auth-footer {
         margin-top: 24px;
@@ -164,8 +132,6 @@ const imageTransition = trigger('imageTransition', [
         background: var(--surface-3);
       }
       .auth-image {
-        position: absolute;
-        inset: 0;
         width: 100%;
         height: 100%;
         object-fit: cover;
@@ -264,18 +230,17 @@ const imageTransition = trigger('imageTransition', [
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .auth-content-wrapper {
+        .auth-content {
           animation: none !important;
         }
       }
     `,
   ],
 })
-export class AuthShellComponent implements OnInit, OnDestroy {
+export class AuthShellComponent implements OnInit {
   private readonly router = inject(Router);
 
   currentImage = signal<string>('login.png');
-  reducedMotion = false;
 
   readonly testimonials: readonly Testimonial[] = [
     {
@@ -321,7 +286,6 @@ export class AuthShellComponent implements OnInit, OnDestroy {
   ];
 
   ngOnInit(): void {
-    this.reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.updateImage(this.router.url);
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe((e) => {
       const nav = e as NavigationEnd;
@@ -329,20 +293,11 @@ export class AuthShellComponent implements OnInit, OnDestroy {
     });
   }
 
-  ngOnDestroy(): void {
-    // cleanup handled by carousel internally
-  }
-
-  prepareRoute(outlet: RouterOutlet): string {
-    return outlet?.activatedRouteData?.['animation'] ?? outlet?.activatedRoute?.snapshot?.data?.['animation'] ?? outlet?.activatedRoute?.routeConfig?.path ?? 'unknown';
-  }
-
   onActivate(): void {
-    // Focus first input for a11y after transition
     setTimeout(() => {
       const el = document.querySelector<HTMLElement>('.auth-form-panel input, .auth-form-panel button');
       if (el) el.focus();
-    }, 220);
+    }, 100);
   }
 
   private updateImage(url: string): void {
