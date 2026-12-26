@@ -1,0 +1,15 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ortreports-frontend
+    restart: unless-stopped
+    expose:
+      - "80"
+    networks:
+      - ortreports-frontend-network
+
+networks:
+  ortreports-frontend-network:
+    driver: bridge
