@@ -15,7 +15,7 @@ import { useDarkMode } from './hooks/useDarkMode'
 
 function App() {
   const [isLoading, setIsLoading] = useState(true)
-  const { isDark, toggleDarkMode } = useDarkMode() // ✅ hook global
+  const { isDark, toggleDarkMode } = useDarkMode() // hook global
 
   useEffect(() => {
     const interval = setInterval(() => {

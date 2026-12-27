@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Menu, X } from 'lucide-react';
+import { LogIn, Menu, Moon, Sun, X } from 'lucide-react';
 // @ts-ignore
 import logo from '../assets/images/logo.png';
 import { changeLanguage } from '../utils/googleTranslate';
@@ -47,8 +47,9 @@ export default function Header({ isDark, toggleDarkMode }: HeaderProps) {
   useEffect(() => {
     const sections = Array.from(document.querySelectorAll('section'));
     const footer = document.querySelector('footer');
+    let rafId = 0;
 
-    const onScroll = () => {
+    const updateColors = () => {
       let currentColor = 'blue';
       setApplyShadow(window.scrollY > 20);
 
@@ -74,11 +75,20 @@ export default function Header({ isDark, toggleDarkMode }: HeaderProps) {
       });
 
       setMenuColor(currentColor);
+      rafId = 0;
     };
 
-    window.addEventListener('scroll', onScroll);
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateColors);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const currentFlag = languages.find(l => l.code === language)?.img;
@@ -88,8 +98,8 @@ export default function Header({ isDark, toggleDarkMode }: HeaderProps) {
       <div className="mx-auto w-full lg:w-[740px] max-w-full">
 
         {/* Desktop */}
-        <nav className="hidden lg:flex bg-white dark:bg-gray-900 backdrop-blur-md rounded-full shadow-lg px-8 py-3 items-center justify-center transition-colors">
-          <div className="flex items-center gap-10">
+        <nav className="hidden lg:flex bg-white dark:bg-gray-900 backdrop-blur-md rounded-full shadow-lg px-4 xl:px-8 py-3 items-center justify-center transition-colors">
+          <div className="flex items-center gap-5 xl:gap-10">
             <a href="/">
               <img
                 src={logo}
@@ -134,7 +144,10 @@ export default function Header({ isDark, toggleDarkMode }: HeaderProps) {
   className="ml-4 w-7 h-7 flex items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700 align-middle"
 >
 
-            {isDark ? '🌞' : '🌙'}
+            {isDark
+              ? <Sun className="w-4 h-4 text-yellow-500" aria-hidden="true" />
+              : <Moon className="w-4 h-4 text-blue-700 dark:text-blue-300" aria-hidden="true" />}
+            <span className="sr-only">Alternar tema</span>
           </button>
 
           {/* Entrar no sistema */}
@@ -142,9 +155,10 @@ export default function Header({ isDark, toggleDarkMode }: HeaderProps) {
             href={APP_LOGIN_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-4 px-4 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold transition"
+            className="ml-4 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold transition"
             style={{ fontFamily: 'Inter, sans-serif', fontSize: '11px' }}
           >
+            <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
             Entrar
           </a>
         </nav>
@@ -165,7 +179,7 @@ export default function Header({ isDark, toggleDarkMode }: HeaderProps) {
               </button>
 
               {dropdownOpen && (
-                <div className="absolute w-10 right-0 mt-2 bg-white dark:bg-gray-800 shadow-lg rounded-xl p-2 flex flex-col gap-2">
+                <div className="absolute top-full w-10 right-0 mt-2 bg-white dark:bg-gray-800 shadow-lg rounded-xl p-2 flex flex-col gap-2 z-50">
                   {languages.map(lang => (
                     <button key={lang.code} onClick={() => handleLangChange(lang.code)}>
                       <img src={lang.img} className="w-7 h-7 rounded-full hover:scale-110 transition" />
@@ -180,7 +194,10 @@ export default function Header({ isDark, toggleDarkMode }: HeaderProps) {
               onClick={toggleDarkMode}
               className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700"
             >
-              {isDark ? '🌞' : '🌙'}
+              {isDark
+                ? <Sun className="w-4 h-4 text-yellow-500" aria-hidden="true" />
+                : <Moon className="w-4 h-4 text-blue-700 dark:text-blue-300" aria-hidden="true" />}
+              <span className="sr-only">Alternar tema</span>
             </button>
 
             {/* Hamburger */}
@@ -204,9 +221,10 @@ export default function Header({ isDark, toggleDarkMode }: HeaderProps) {
               href={APP_LOGIN_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-6 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold transition"
+              className="inline-flex items-center gap-1.5 px-6 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold transition"
               onClick={() => setIsOpen(false)}
             >
+              <LogIn className="w-4 h-4" aria-hidden="true" />
               Entrar
             </a>
           </div>

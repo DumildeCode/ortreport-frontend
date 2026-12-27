@@ -3,7 +3,16 @@ import { Star } from 'lucide-react';
 import QuoteTop from '../assets/images/quote-top.png';
 import QuoteBottom from '../assets/images/quote-bottom.png';
 
-const testimonials = [
+interface Testimonial {
+  readonly quote: string;
+  readonly author: string;
+  readonly role: string;
+  readonly company: string;
+  readonly rating: number;
+  readonly highlighted?: boolean;
+}
+
+const testimonials: readonly Testimonial[] = [
   { quote: "Desde que começamos a usar o sistema, eliminamos completamente os erros manuais e reduzimos o tempo de fechamento contábil em quase 60%...", author: "Carlos Mendes", role: "Contabilista Sénior", company: "Escritório Contabilizando Lda.", rating: 5},
   { quote: "Antes, geríamos tudo em planilhas e era um caos. Agora, conseguimos acompanhar as finanças da empresa em tempo real...", author: "Ana Luísa", role: "CEO da Connecta", company: "StartUp Connecta Angola", rating: 5 },
   { quote: "Como escritório de contabilidade, gerimos mais de 50 empresas dentro da plataforma sem dificuldades...", author: "Mário Domingos", role: "Fundador da Contas Fácil", company: "Contas Fácil Consultoria", rating: 5 },
@@ -14,10 +23,10 @@ const testimonials = [
 
 export default function Testimonials() {
   return (
-    <section id="depoimentos" className="py-24 bg-white dark:bg-gray-950 transition-colors">
-      <div className="max-w-7xl mx-auto px-6">
+    <section id="depoimentos" className="py-16 sm:py-24 bg-white dark:bg-gray-950 transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
-        <div className="text-center mb-16">
+        <div className="text-center mb-10 sm:mb-16">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -34,22 +43,22 @@ export default function Testimonials() {
             transition={{ delay: 0.2 }}
             className="text-gray-600 dark:text-gray-300 mt-3 max-w-2xl mx-auto text-xs leading-relaxed"
           >
-            Empresas de diferentes sectores já transformaram sua rotina contábil com a nossa sistema.<br />
+            Empresas de diferentes sectores já transformaram sua rotina contábil com a nossa sistema.<br className="hidden sm:block" />
             Veja o que alguns dos nossos clientes têm a dizer.
           </motion.p>
         </div>
 
         {/* Primeiro bloco – 3 cards */}
-        <div className="grid md:grid-cols-3 gap-6 mb-3">
+        <div className="grid gap-5 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 mb-5 sm:mb-3">
           {testimonials.slice(0, 3).map((t, i) => (
             <TestimonialCard key={i} {...t} index={i} />
           ))}
         </div>
 
         {/* Segundo bloco – 3 cards */}
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className="grid gap-5 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {testimonials.slice(3).map((t, i) => (
-            <TestimonialCard key={i + 3} {...t} index={i + 3} highlighted={t.highlighted} />
+            <TestimonialCard key={i + 3} {...t} index={i + 3} />
           ))}
         </div>
       </div>
@@ -78,7 +87,15 @@ const floatVariants: Variants = {
   }
 };
 
-function TestimonialCard({ quote, author, role, company, rating, highlighted, index }: any) {
+function TestimonialCard({
+  quote,
+  author,
+  role,
+  company,
+  rating,
+  highlighted,
+  index,
+}: Testimonial & { readonly index: number }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 50 }}
@@ -87,9 +104,9 @@ function TestimonialCard({ quote, author, role, company, rating, highlighted, in
       transition={{ duration: 0.7, delay: index * 0.1 }}
       whileHover="hover"
       variants={hoverVariants}
-      className={`relative rounded-2xl p-10 border transition-colors cursor-pointer ${
-        highlighted 
-          ? 'bg-blue-50/80 dark:bg-blue-900/30 border-blue-200 dark:border-blue-700' 
+      className={`relative rounded-2xl p-6 sm:p-8 lg:p-10 border transition-colors cursor-pointer ${
+        highlighted
+          ? 'bg-blue-50/80 dark:bg-blue-900/30 border-blue-200 dark:border-blue-700'
           : 'bg-white dark:bg-gray-800 border-gray-100 dark:border-gray-700'
       }`}
       style={{ minHeight: '280px' }}
@@ -106,13 +123,13 @@ function TestimonialCard({ quote, author, role, company, rating, highlighted, in
       <img
         src={QuoteTop}
         alt="quote"
-        className="absolute top-[-2px] left-1 w-16 h-16 object-contain opacity-90"
+        className="absolute top-[-2px] left-1 w-12 h-12 sm:w-16 sm:h-16 object-contain opacity-90"
       />
       <img
         src={QuoteBottom}
         alt="quote"
-        className={`absolute bottom-0 right-6 object-contain ${
-          highlighted ? 'w-28 h-28 opacity-70' : 'w-16 h-16 opacity-60'
+        className={`absolute bottom-0 right-4 sm:right-6 object-contain ${
+          highlighted ? 'w-24 h-24 sm:w-28 sm:h-28 opacity-70' : 'w-12 h-12 sm:w-16 sm:h-16 opacity-60'
         }`}
       />
 
@@ -127,7 +144,7 @@ function TestimonialCard({ quote, author, role, company, rating, highlighted, in
             <div className="font-bold text-gray-900 dark:text-gray-100 text-sm">{author}</div>
             <div className="text-xs text-gray-600 dark:text-gray-400">{role}</div>
             <div className="text-xs text-gray-500 dark:text-gray-400">{company}</div>
-            
+
             <div className="flex gap-0.5 mt-1">
               {[...Array(rating)].map((_, i) => (
                 <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />

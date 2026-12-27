@@ -29,10 +29,10 @@ export default function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section id="faq" className="py-24 bg-white dark:bg-gray-900 transition-colors">
-      <div className="max-w-7xl mx-auto px-6">
+    <section id="faq" className="py-16 sm:py-24 bg-white dark:bg-gray-900 transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
-        <div className="mb-16 max-w-3xl">
+        <div className="mb-10 sm:mb-16 max-w-3xl">
           <h2 className="text-gray-800 dark:text-gray-100 font-medium text-xl">
             Perguntas Frequentes (FAQ)
           </h2>
@@ -42,7 +42,7 @@ export default function FAQ() {
         </div>
 
         {/* Grid 2 colunas */}
-        <div className="grid lg:grid-cols-2 gap-8 max-w-5xl">
+        <div className="grid lg:grid-cols-2 gap-5 lg:gap-8 max-w-5xl">
           {faqs.map((faq, index) => (
             <div
               key={index}
@@ -54,7 +54,7 @@ export default function FAQ() {
               `}
               onClick={() => setOpenIndex(openIndex === index ? null : index)}
             >
-              <div className="p-6 flex justify-between items-start gap-4">
+              <div className="p-5 sm:p-6 flex justify-between items-start gap-4">
                 <h3 className="text-gray-900 dark:text-gray-100 font-medium" style={{ fontSize: '12px' }}>
                   {faq.question}
                 </h3>
@@ -71,7 +71,7 @@ export default function FAQ() {
                 transition={{ duration: 0.4, ease: 'easeInOut' }}
                 className="overflow-hidden"
               >
-                <div className="px-6 pb-6">
+                <div className="px-5 sm:px-6 pb-5 sm:pb-6">
                   <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line" style={{ fontSize: '12px' }}>
                     {faq.answer}
                   </p>

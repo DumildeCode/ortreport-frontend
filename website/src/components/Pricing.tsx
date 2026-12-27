@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Check } from 'lucide-react';
+import { ArrowRight, Check, Flame } from 'lucide-react';
 import { useState } from 'react';
 import { APP_LOGIN_URL } from '../config/site';
 
@@ -77,8 +77,8 @@ export default function Pricing() {
   };
 
   return (
-    <section id="precos" className="py-20 bg-white dark:bg-gray-950 transition-colors">
-      <div className="max-w-7xl mx-auto px-6">
+    <section id="precos" className="py-16 sm:py-20 bg-white dark:bg-gray-950 transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
         <div className="text-center mb-10">
           <motion.h2
@@ -100,13 +100,13 @@ export default function Pricing() {
             className="text-gray-600 dark:text-gray-300 leading-relaxed mt-3 max-w-2xl mx-auto"
             style={{ fontSize: '15px' }}
           >
-            <p style={{ fontSize: '10px' }}>Planos flexíveis e escaláveis para empresas de todos os tamanhos. Sem surpresas<br />
-            e com total transparência.</p>
+            <span className="block" style={{ fontSize: '10px' }}>Planos flexíveis e escaláveis para empresas de todos os tamanhos. Sem surpresas<br className="hidden sm:block" />
+            e com total transparência.</span>
           </motion.p>
         </div>
 
         {/* CARROSSEL MOBILE */}
-        <div className="md:hidden relative flex items-center justify-center">
+        <div className="lg:hidden relative flex items-center justify-center">
           <button
             onClick={prev}
             className="absolute left-0 z-10 bg-white dark:bg-gray-800 rounded-full p-2 shadow-md hover:bg-gray-100 dark:hover:bg-gray-700"
@@ -131,12 +131,13 @@ export default function Pricing() {
                     transition={{ duration: 0.7, delay: index * 0.1 }}
                     className={`bg-white dark:bg-gray-800 rounded-3xl shadow-lg border border-gray-300 dark:border-gray-700 overflow-hidden cursor-pointer`}
                   >
-                    <div className="p-8">
+                    <div className="p-6 sm:p-8">
                       <div className="flex items-center justify-between mb-4">
                         <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100" style={{ fontSize: '16px' }}>{plan.title}</h3>
                         {plan.popular && (
-                          <span className="bg-gradient-to-br from-blue-500 via-blue-600 to-blue-800 text-white text-xs font-bold px-1 py-2 rounded-xl" style={{ fontSize: '9px' }}>
-                            Mais Popular🔥
+                          <span className="inline-flex items-center gap-1 bg-gradient-to-br from-blue-500 via-blue-600 to-blue-800 text-white text-xs font-bold px-2 py-1.5 rounded-xl" style={{ fontSize: '9px' }}>
+                            Mais Popular
+                            <Flame className="w-3 h-3" aria-hidden="true" />
                           </span>
                         )}
                       </div>
@@ -161,8 +162,9 @@ export default function Pricing() {
                         ))}
                       </ul>
 
-                      <a href={APP_LOGIN_URL} target="_blank" rel="noopener noreferrer" className={`block text-center w-full py-3.5 ${plan.popular ? 'bg-blue-600 text-white hover:bg-blue-700' : 'border border-gray-300 dark:border-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800'} rounded-xl text-sm font-medium transition shadow-md`} style={{ fontSize: '12px' }}>
+                      <a href={APP_LOGIN_URL} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center justify-center gap-1.5 w-full py-3.5 ${plan.popular ? 'bg-blue-600 text-white hover:bg-blue-700' : 'border border-gray-300 dark:border-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800'} rounded-xl text-sm font-medium transition shadow-md`} style={{ fontSize: '12px' }}>
                         {plan.button}
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                       </a>
                     </div>
                   </motion.div>
@@ -180,7 +182,7 @@ export default function Pricing() {
         </div>
 
         {/* GRID DESKTOP */}
-        <div className="hidden md:grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+        <div className="hidden lg:grid lg:grid-cols-3 gap-6 xl:gap-8 max-w-5xl mx-auto">
           {plans.map((plan, index) => (
             <motion.div
               key={index}
@@ -192,12 +194,13 @@ export default function Pricing() {
               transition={{ duration: 0.7, delay: index * 0.1 }}
               className={`bg-white dark:bg-gray-800 rounded-3xl shadow-lg border border-gray-300 dark:border-gray-700 overflow-hidden cursor-pointer`}
             >
-              <div className="p-8">
+              <div className="p-6 sm:p-8">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100" style={{ fontSize: '16px' }}>{plan.title}</h3>
                   {plan.popular && (
-                    <span className="bg-gradient-to-br from-blue-500 via-blue-600 to-blue-800 text-white text-xs font-bold px-1 py-2 rounded-xl" style={{ fontSize: '9px' }}>
-                      Mais Popular🔥
+                    <span className="inline-flex items-center gap-1 bg-gradient-to-br from-blue-500 via-blue-600 to-blue-800 text-white text-xs font-bold px-2 py-1.5 rounded-xl" style={{ fontSize: '9px' }}>
+                      Mais Popular
+                      <Flame className="w-3 h-3" aria-hidden="true" />
                     </span>
                   )}
                 </div>
@@ -222,8 +225,9 @@ export default function Pricing() {
                   ))}
                 </ul>
 
-                <a href={APP_LOGIN_URL} target="_blank" rel="noopener noreferrer" className={`block text-center w-full py-3.5 ${plan.popular ? 'bg-blue-600 text-white hover:bg-blue-700' : 'border border-gray-300 dark:border-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800'} rounded-xl text-sm font-medium transition shadow-md`} style={{ fontSize: '12px' }}>
+                <a href={APP_LOGIN_URL} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center justify-center gap-1.5 w-full py-3.5 ${plan.popular ? 'bg-blue-600 text-white hover:bg-blue-700' : 'border border-gray-300 dark:border-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800'} rounded-xl text-sm font-medium transition shadow-md`} style={{ fontSize: '12px' }}>
                   {plan.button}
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </a>
               </div>
             </motion.div>

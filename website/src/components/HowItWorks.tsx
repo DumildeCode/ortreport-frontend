@@ -27,8 +27,8 @@ const blueBgVariants = {
 
 export default function HowItWorks() {
   return (
-    <section id="como-funciona" className="py-24 bg-white dark:bg-gray-950 transition-colors">
-      <div className="max-w-7xl mx-auto px-6">
+    <section id="como-funciona" className="py-16 sm:py-24 bg-white dark:bg-gray-950 transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
         <motion.div
           initial={{ opacity: 0, x: -50 }}
@@ -40,22 +40,22 @@ export default function HowItWorks() {
             Como funciona
           </h2>
           <p className="text-gray-600 dark:text-gray-300 leading-relaxed" style={{ fontSize: '10px' }}>
-            Veja como é simples transformar a gestão contábil da sua empresa com nosso SaaS. Apenas alguns passos e <br />
+            Veja como é simples transformar a gestão contábil da sua empresa com nosso SaaS. Apenas alguns passos e <br className="hidden sm:block" />
             você estará pronto para controlar todas as suas finanças.
           </p>
         </motion.div>
 
-        <div className="mt-20 space-y-32">
+        <div className="mt-12 sm:mt-20 space-y-20 md:space-y-32">
 
           {/* PASSO 1 */}
-          <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-start justify-center">
+          <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12 items-start justify-center">
             <div className="flex justify-center md:justify-end ml-0 md:ml-12">
               <motion.div 
                 variants={cardVariants}
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true }}
-                className="relative w-[410px] h-[310px]"
+                className="relative w-full max-w-[410px] aspect-[410/310]"
               >
                 {/* Fundo azul animado */}
                 <motion.div 
@@ -63,7 +63,7 @@ export default function HowItWorks() {
                   initial="hidden"
                   whileInView="visible"
                   viewport={{ once: true }}
-                  className="absolute w-[415px] h-[318px] bg-blue-600 rounded-3xl right-[-3px] top-[-3px] z-0"
+                  className="absolute w-[calc(100%+6px)] h-[calc(100%+6px)] bg-blue-600 rounded-3xl -right-[3px] -top-[3px] z-0"
                 />
 
                 {/* Card branco */}
@@ -113,7 +113,7 @@ export default function HowItWorks() {
           </motion.div>
 
           {/* PASSO 2 */}
-          <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-start justify-center">
+          <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12 items-start justify-center">
             <motion.div 
               initial={{ opacity: 0, x: -50 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -153,14 +153,14 @@ export default function HowItWorks() {
                 whileInView="visible"
                 viewport={{ once: true, amount: 0.3 }}
                 transition={{ delay: 0.2 }}
-                className="relative w-[410px] h-[310px]"
+                className="relative w-full max-w-[410px] aspect-[410/310]"
               >
                 <motion.div 
                   variants={blueBgVariants}
                   initial="hidden"
                   whileInView="visible"
                   viewport={{ once: true }}
-                  className="absolute w-[415px] h-[318px] bg-blue-600 rounded-3xl right-[-3px] top-[-3px] z-0"
+                  className="absolute w-[calc(100%+6px)] h-[calc(100%+6px)] bg-blue-600 rounded-3xl -right-[3px] -top-[3px] z-0"
                 />
                 <div className="relative z-10 w-full h-full rounded-3xl overflow-hidden shadow-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 transition-all duration-500 hover:shadow-3xl hover:-translate-y-3 hover:scale-[1.02]">
                   <div className="w-full h-full flex items-center justify-center p-6">
@@ -176,7 +176,7 @@ export default function HowItWorks() {
           </motion.div>
 
           {/* PASSO 3 */}
-          <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-start justify-center">
+          <motion.div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12 items-start justify-center">
             <div className="flex justify-center md:justify-end ml-0 md:ml-12">
               <motion.div 
                 variants={cardVariants}
@@ -184,14 +184,14 @@ export default function HowItWorks() {
                 whileInView="visible"
                 viewport={{ once: true, amount: 0.3 }}
                 transition={{ delay: 0.4 }}
-                className="relative w-[410px] h-[310px]"
+                className="relative w-full max-w-[410px] aspect-[410/310]"
               >
                 <motion.div 
                   variants={blueBgVariants}
                   initial="hidden"
                   whileInView="visible"
                   viewport={{ once: true }}
-                  className="absolute w-[415px] h-[318px] bg-blue-600 rounded-3xl right-[-3px] top-[-3px] z-0"
+                  className="absolute w-[calc(100%+6px)] h-[calc(100%+6px)] bg-blue-600 rounded-3xl -right-[3px] -top-[3px] z-0"
                 />
                 <div className="relative z-10 w-full h-full rounded-3xl overflow-hidden shadow-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 transition-all duration-500 hover:shadow-3xl hover:-translate-y-3 hover:scale-[1.02]">
                   <div className="w-full h-full flex items-center justify-center p-6">
