@@ -1,38 +1,39 @@
 import { BookOpen, Facebook, Instagram, Linkedin, LogIn, Mail, MapPin, Phone, Sparkles, Twitter } from 'lucide-react';
-import LogoWhite from '../assets/images/logo.png';
-import { useEffect, useState } from 'react';
+import LogoWhite from '../assets/images/logo.webp';
+import { useRef } from 'react';
 import { AI_DOCS_URL, API_DOCS_URL, APP_LOGIN_URL } from '../config/site';
+import { useCheckerboardAnimation } from '../hooks/useCheckerboardAnimation';
 
 const FOOTER_COLUMNS = 16;
-const FOOTER_CELLS = 128;
+const FOOTER_CELL_COUNT = 128;
+const FOOTER_ACTIVE_CLASSES = ['bg-white/10', 'dark:bg-gray-700/20'] as const;
+const FOOTER_INACTIVE_CLASSES = ['bg-white/5', 'dark:bg-gray-700/10'] as const;
 
 function buildFooterCells(): boolean[] {
-  return Array.from({ length: FOOTER_CELLS }, (_, i) => {
+  return Array.from({ length: FOOTER_CELL_COUNT }, (_, i) => {
     const row = Math.floor(i / FOOTER_COLUMNS);
     const col = i % FOOTER_COLUMNS;
     return (row + col) % 2 === 0;
   });
 }
 
-export default function Footer() {
-  const [cells, setCells] = useState<boolean[]>(buildFooterCells);
+const FOOTER_INITIAL_CELLS = buildFooterCells();
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCells(prev => {
-        const next = [...prev];
-        const a = Math.floor(Math.random() * FOOTER_CELLS);
-        let b = Math.floor(Math.random() * FOOTER_CELLS);
-        while (b === a) b = Math.floor(Math.random() * FOOTER_CELLS);
-        [next[a], next[b]] = [next[b], next[a]];
-        return next;
-      });
-    }, 500);
-    return () => clearInterval(interval);
-  }, []);
+export default function Footer() {
+  const footerRef = useRef<HTMLElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  useCheckerboardAnimation({
+    containerRef: footerRef,
+    gridRefs: [gridRef],
+    cellCount: FOOTER_CELL_COUNT,
+    activeClasses: FOOTER_ACTIVE_CLASSES,
+    inactiveClasses: FOOTER_INACTIVE_CLASSES,
+  });
 
   return (
     <footer
+      ref={footerRef}
       className="relative bg-gradient-to-br from-blue-500 via-blue-600 to-blue-800 text-white dark:from-gray-800 dark:via-gray-900 dark:to-gray-950 overflow-hidden transition-colors"
       style={{ overflowAnchor: 'none' }}
     >
@@ -40,10 +41,11 @@ export default function Footer() {
       {/* Grid animado */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <div className="h-full w-full">
-          <div className="grid grid-cols-8 md:grid-cols-16 gap-0 h-full">
-            {cells.map((isEven, index) => (
+          <div ref={gridRef} className="grid grid-cols-8 md:grid-cols-16 gap-0 h-full">
+            {FOOTER_INITIAL_CELLS.map((isEven, index) => (
               <div
                 key={index}
+                data-checker-active={isEven ? 'true' : 'false'}
                 className={`w-full h-full transition-colors duration-500 ${isEven ? 'bg-white/10 dark:bg-gray-700/20' : 'bg-white/5 dark:bg-gray-700/10'}`}
               />
             ))}
@@ -57,7 +59,7 @@ export default function Footer() {
           {/* Logo e redes sociais */}
           <div className="space-y-6 sm:space-y-8">
             <div className="flex items-start gap-4 sm:gap-6 -mt-3">
-              <a href="/"><img src={LogoWhite} alt="ORT Report" className="h-16 w-20 flex-shrink-0" /></a>
+              <a href="/"><img src={LogoWhite} alt="ORT Report" width={76} height={76} loading="lazy" decoding="async" className="h-16 w-20 flex-shrink-0" /></a>
               <div>
                 <p className="text-xs leading-relaxed text-blue-100 dark:text-gray-300 max-w-sm">
                   Simplifique a contabilidade da sua empresa com uma plataforma 100% segura e automatizada.

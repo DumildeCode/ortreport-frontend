@@ -1,4 +1,3 @@
-import { motion, Variants } from 'framer-motion';
 import { Star } from 'lucide-react';
 import QuoteTop from '../assets/images/quote-top.png';
 import QuoteBottom from '../assets/images/quote-bottom.png';
@@ -27,65 +26,37 @@ export default function Testimonials() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
         <div className="text-center mb-10 sm:mb-16">
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+          <h2
             className="text-gray-800 dark:text-gray-100 font-medium"
             style={{ fontSize: '20px' }}
           >
             Testemunhos
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
+          </h2>
+          <p
             className="text-gray-600 dark:text-gray-300 mt-3 max-w-2xl mx-auto text-xs leading-relaxed"
           >
             Empresas de diferentes sectores já transformaram sua rotina contábil com a nossa sistema.<br className="hidden sm:block" />
             Veja o que alguns dos nossos clientes têm a dizer.
-          </motion.p>
+          </p>
         </div>
 
         {/* Primeiro bloco – 3 cards */}
         <div className="grid gap-5 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 mb-5 sm:mb-3">
           {testimonials.slice(0, 3).map((t, i) => (
-            <TestimonialCard key={i} {...t} index={i} />
+            <TestimonialCard key={i} {...t} />
           ))}
         </div>
 
         {/* Segundo bloco – 3 cards */}
         <div className="grid gap-5 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {testimonials.slice(3).map((t, i) => (
-            <TestimonialCard key={i + 3} {...t} index={i + 3} />
+            <TestimonialCard key={i + 3} {...t} />
           ))}
         </div>
       </div>
     </section>
   );
 }
-
-// Variantes para hover e floating
-const hoverVariants: Variants = {
-  hover: {
-    scale: 1.05,
-    y: -8,
-    boxShadow: "0px 25px 45px rgba(0,0,0,0.15)",
-    transition: { type: "spring", stiffness: 250, damping: 20 },
-  },
-};
-
-const floatVariants: Variants = {
-  float: {
-    y: [0, -6, 0],
-    transition: {
-      duration: 3,
-      repeat: Infinity,
-      ease: "easeInOut"
-    }
-  }
-};
 
 function TestimonialCard({
   quote,
@@ -94,17 +65,10 @@ function TestimonialCard({
   company,
   rating,
   highlighted,
-  index,
-}: Testimonial & { readonly index: number }) {
+}: Testimonial) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 50 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.7, delay: index * 0.1 }}
-      whileHover="hover"
-      variants={hoverVariants}
-      className={`relative rounded-2xl p-6 sm:p-8 lg:p-10 border transition-colors cursor-pointer ${
+    <div
+      className={`relative rounded-2xl p-6 sm:p-8 lg:p-10 border transition-all duration-300 cursor-pointer hover:scale-105 hover:-translate-y-2 hover:shadow-[0px_25px_45px_rgba(0,0,0,0.15)] ${
         highlighted
           ? 'bg-blue-50/80 dark:bg-blue-900/30 border-blue-200 dark:border-blue-700'
           : 'bg-white dark:bg-gray-800 border-gray-100 dark:border-gray-700'
@@ -113,21 +77,25 @@ function TestimonialCard({
     >
       {/* Se destacado, aplica leve flutuação */}
       {highlighted && (
-        <motion.div
-          variants={floatVariants}
-          animate="float"
-          className="absolute inset-0 rounded-2xl pointer-events-none"
-        />
+        <div className="absolute inset-0 rounded-2xl pointer-events-none testimonial-float" />
       )}
 
       <img
         src={QuoteTop}
         alt="quote"
+        width={53}
+        height={186}
+        loading="lazy"
+        decoding="async"
         className="absolute top-[-2px] left-1 w-12 h-12 sm:w-16 sm:h-16 object-contain opacity-90"
       />
       <img
         src={QuoteBottom}
         alt="quote"
+        width={55}
+        height={188}
+        loading="lazy"
+        decoding="async"
         className={`absolute bottom-0 right-4 sm:right-6 object-contain ${
           highlighted ? 'w-24 h-24 sm:w-28 sm:h-28 opacity-70' : 'w-12 h-12 sm:w-16 sm:h-16 opacity-60'
         }`}
@@ -153,6 +121,6 @@ function TestimonialCard({
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

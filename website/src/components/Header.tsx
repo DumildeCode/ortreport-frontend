@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { LogIn, Menu, Moon, Sun, X } from 'lucide-react';
-// @ts-ignore
-import logo from '../assets/images/logo.png';
+import logo from '../assets/images/logo.webp';
 import { getSiteLanguage, setSiteLanguage, type SiteLanguage } from '../utils/deeplTranslate';
 import { APP_LOGIN_URL } from '../config/site';
 
@@ -100,6 +99,9 @@ export default function Header({ isDark, toggleDarkMode }: HeaderProps) {
               <img
                 src={logo}
                 alt="ContaFácil"
+                width={76}
+                height={76}
+                decoding="async"
                 className={`h-10 w-auto transition-all ${applyShadow ? 'drop-shadow-lg' : ''}`}
               />
             </a>
@@ -178,7 +180,7 @@ export default function Header({ isDark, toggleDarkMode }: HeaderProps) {
         {/* Mobile header */}
         <div className="lg:hidden w-full flex items-center justify-between px-4">
           <a href="/">
-            <img src={logo} alt="ContaFácil" className={`h-9 ${applyShadow ? 'drop-shadow-lg' : ''}`} />
+            <img src={logo} alt="ContaFácil" width={76} height={76} decoding="async" className={`h-9 ${applyShadow ? 'drop-shadow-lg' : ''}`} />
           </a>
 
           <div className="flex items-center gap-2 leading-none">

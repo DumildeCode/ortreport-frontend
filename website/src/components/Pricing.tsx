@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { ArrowRight, Check, Flame } from 'lucide-react';
 import { useState } from 'react';
 import { APP_LOGIN_URL } from '../config/site';
@@ -66,48 +65,34 @@ export default function Pricing() {
   const prev = () => setCurrentIndex((prev) => (prev === 0 ? plans.length - 1 : prev - 1));
   const next = () => setCurrentIndex((prev) => (prev === plans.length - 1 ? 0 : prev + 1));
 
-  // Variantes de hover Framer Motion
-  const cardHover = {
-    hover: {
-      scale: 1.05,
-      y: -5,
-      boxShadow: "0px 20px 40px rgba(0,0,0,0.15)",
-      transition: { type: "spring", stiffness: 300, damping: 20 },
-    },
-  };
+  const cardClassName = "bg-white dark:bg-gray-800 rounded-3xl shadow-lg border border-gray-300 dark:border-gray-700 overflow-hidden cursor-pointer transition-all duration-300 hover:-translate-y-[5px] hover:scale-105 hover:shadow-[0px_20px_40px_rgba(0,0,0,0.15)]";
 
   return (
     <section id="precos" className="py-16 sm:py-20 bg-white dark:bg-gray-950 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
         <div className="text-center mb-10">
-          <motion.h2
-            initial={{ opacity: 0, y: -20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
+          <h2
             className="text-gray-800 dark:text-gray-100 font-medium leading-tight inline-block"
             style={{ fontSize: '20px' }}
           >
             Preços
-          </motion.h2>
+          </h2>
 
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, delay: 0.2 }}
+          <p
             className="text-gray-600 dark:text-gray-300 leading-relaxed mt-3 max-w-2xl mx-auto"
             style={{ fontSize: '15px' }}
           >
             <span className="block" style={{ fontSize: '10px' }}>Planos flexíveis e escaláveis para empresas de todos os tamanhos. Sem surpresas<br className="hidden sm:block" />
             e com total transparência.</span>
-          </motion.p>
+          </p>
         </div>
 
         {/* CARROSSEL MOBILE */}
         <div className="lg:hidden relative flex items-center justify-center">
           <button
+            type="button"
+            aria-label="Plano anterior"
             onClick={prev}
             className="absolute left-0 z-10 bg-white dark:bg-gray-800 rounded-full p-2 shadow-md hover:bg-gray-100 dark:hover:bg-gray-700"
           >
@@ -115,22 +100,13 @@ export default function Pricing() {
           </button>
 
           <div className="w-full max-w-5xl overflow-hidden">
-            <motion.div
-              animate={{ x: `-${currentIndex * 100}%` }}
-              transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="flex w-full"
+            <div
+              className="flex w-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{ transform: `translateX(-${currentIndex * 100}%)` }}
             >
               {plans.map((plan, index) => (
                 <div key={index} className="flex-shrink-0 w-full px-2">
-                  <motion.div
-                    variants={cardHover}
-                    whileHover="hover"
-                    initial={{ opacity: 0, y: 50 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.7, delay: index * 0.1 }}
-                    className={`bg-white dark:bg-gray-800 rounded-3xl shadow-lg border border-gray-300 dark:border-gray-700 overflow-hidden cursor-pointer`}
-                  >
+                  <div className={cardClassName}>
                     <div className="p-6 sm:p-8">
                       <div className="flex items-center justify-between mb-4">
                         <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100" style={{ fontSize: '16px' }}>{plan.title}</h3>
@@ -167,13 +143,15 @@ export default function Pricing() {
                         <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                       </a>
                     </div>
-                  </motion.div>
+                  </div>
                 </div>
               ))}
-            </motion.div>
+            </div>
           </div>
 
           <button
+            type="button"
+            aria-label="Próximo plano"
             onClick={next}
             className="absolute right-0 z-10 bg-white dark:bg-gray-800 rounded-full p-2 shadow-md hover:bg-gray-100 dark:hover:bg-gray-700"
           >
@@ -184,16 +162,7 @@ export default function Pricing() {
         {/* GRID DESKTOP */}
         <div className="hidden lg:grid lg:grid-cols-3 gap-6 xl:gap-8 max-w-5xl mx-auto">
           {plans.map((plan, index) => (
-            <motion.div
-              key={index}
-              variants={cardHover}
-              whileHover="hover"
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7, delay: index * 0.1 }}
-              className={`bg-white dark:bg-gray-800 rounded-3xl shadow-lg border border-gray-300 dark:border-gray-700 overflow-hidden cursor-pointer`}
-            >
+            <div key={index} className={cardClassName}>
               <div className="p-6 sm:p-8">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100" style={{ fontSize: '16px' }}>{plan.title}</h3>
@@ -230,7 +199,7 @@ export default function Pricing() {
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </a>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
 

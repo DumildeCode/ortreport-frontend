@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 
@@ -65,18 +64,19 @@ export default function FAQ() {
                 />
               </div>
 
-              <motion.div
-                initial={false}
-                animate={{ height: openIndex === index ? 'auto' : 0 }}
-                transition={{ duration: 0.4, ease: 'easeInOut' }}
-                className="overflow-hidden"
+              <div
+                className={`grid transition-[grid-template-rows] duration-[400ms] ease-in-out ${
+                  openIndex === index ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                }`}
               >
-                <div className="px-5 sm:px-6 pb-5 sm:pb-6">
-                  <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line" style={{ fontSize: '12px' }}>
-                    {faq.answer}
-                  </p>
+                <div className="overflow-hidden">
+                  <div className="px-5 sm:px-6 pb-5 sm:pb-6">
+                    <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line" style={{ fontSize: '12px' }}>
+                      {faq.answer}
+                    </p>
+                  </div>
                 </div>
-              </motion.div>
+              </div>
             </div>
           ))}
         </div>
