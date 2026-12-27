@@ -5,8 +5,9 @@ import { TopbarComponent } from '../topbar/topbar.component';
 import { ModuleSidebarComponent } from '../module-sidebar/module-sidebar.component';
 import { BottomNavigationComponent } from '../bottom-navigation/bottom-navigation.component';
 import { ToastContainerComponent } from '../../shared/components/toast/toast.component';
-import { MODULE_NAVIGATION, findModuleByRoute } from '../../core/config/module-navigation.config';
+import { findModuleByRoute, isModuleVisible, isSidebarItemVisible, MODULE_NAVIGATION } from '../../core/config/module-navigation.config';
 import { CompanyContextService } from '../../core/services/company-context.service';
+import { PermissionService } from '../../core/services/permission.service';
 
 @Component({
   selector: 'app-shell',
@@ -43,7 +44,7 @@ import { CompanyContextService } from '../../core/services/company-context.servi
             <span class="badge gray" style="font-size:10px">ESC</span>
           </div>
           <div class="cmd-list">
-            @for (item of filteredPalette; track item.route) {
+            @for (item of filteredPalette(); track item.route) {
               <div class="cmd-item" (click)="navigatePalette(item.route)">
                 <i [class]="'fa-solid ' + item.icon"></i>
                 <span>{{ item.label }}</span>
@@ -96,6 +97,7 @@ import { CompanyContextService } from '../../core/services/company-context.servi
 })
 export class AppShellComponent {
   readonly companyContext = inject(CompanyContextService);
+  private readonly permissions = inject(PermissionService);
   private readonly router = inject(Router);
 
   sidebarCollapsed = signal<boolean>(this.loadCollapsed());
@@ -115,11 +117,36 @@ export class AppShellComponent {
     return findModuleByRoute(url) ?? MODULE_NAVIGATION[0];
   });
 
-  paletteItems = MODULE_NAVIGATION.flatMap((m) =>
-    m.sidebar.map((s) => ({ label: s.label, cat: m.label, route: s.route, icon: s.icon })),
+  private readonly paletteQuery = signal<string>('');
+
+  private readonly visiblePaletteBase = computed(() =>
+    MODULE_NAVIGATION.filter((m) =>
+      isModuleVisible(
+        m,
+        (p) => this.permissions.hasPermission(p),
+        (ps) => this.permissions.hasAnyPermission(ps),
+        (ps) => this.permissions.hasAllPermissions(ps),
+      ),
+    ).flatMap((m) =>
+      m.sidebar
+        .filter((s) =>
+          isSidebarItemVisible(
+            s,
+            (p) => this.permissions.hasPermission(p),
+            (ps) => this.permissions.hasAnyPermission(ps),
+            (ps) => this.permissions.hasAllPermissions(ps),
+          ),
+        )
+        .map((s) => ({ label: s.label, cat: m.label, route: s.route, icon: s.icon })),
+    ),
   );
 
-  filteredPalette = this.paletteItems;
+  readonly filteredPalette = computed(() => {
+    const q = this.paletteQuery().toLowerCase().trim();
+    const base = this.visiblePaletteBase();
+    if (!q) return base;
+    return base.filter((i) => `${i.label} ${i.cat}`.toLowerCase().includes(q));
+  });
 
   @HostListener('window:keydown', ['$event'])
   onKeyDown(event: KeyboardEvent): void {
@@ -145,12 +172,12 @@ export class AppShellComponent {
 
   onPaletteSearch(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const q = input.value.toLowerCase();
-    this.filteredPalette = this.paletteItems.filter((i) => `${i.label} ${i.cat}`.toLowerCase().includes(q));
+    this.paletteQuery.set(input.value);
   }
 
   navigatePalette(route: string): void {
     this.openPalette = false;
+    this.paletteQuery.set('');
     void this.router.navigateByUrl(route);
   }
 

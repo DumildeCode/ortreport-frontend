@@ -1,17 +1,12 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { SessionService } from '../../core/services/session.service';
-import { PlatformPermissionService } from './platform-permission.service';
+import { PlatformAuthService } from './platform-auth.service';
 
 export const platformAdminGuard: CanActivateFn = () => {
-  const session = inject(SessionService);
-  const perms = inject(PlatformPermissionService);
+  const platformAuth = inject(PlatformAuthService);
   const router = inject(Router);
-  if (!session.isAuthenticated()) {
-    void router.navigate(['/login']);
-    return false;
-  }
-  if (perms.isPlatformAdmin()) return true;
-  void router.navigate(['/dashboard']);
+  // Exige JWT da plataforma (claim platformAdmin:true, 12h). Tokens de empresa são rejeitados.
+  if (platformAuth.isPlatformAdmin()) return true;
+  void router.navigate(['/platform-admin/login']);
   return false;
 };

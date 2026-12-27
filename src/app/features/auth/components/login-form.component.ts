@@ -1,14 +1,30 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { PermissionService } from '../../../core/services/permission.service';
+import { CompanyContextService } from '../../../core/services/company-context.service';
 import { PasswordFieldComponent } from '../../../shared/components/auth/password-field.component';
 import { AuthErrorComponent } from '../../../shared/components/auth/auth-error.component';
 import { AuthSubmitButtonComponent } from '../../../shared/components/auth/auth-submit-button.component';
+import { FrontendApiError, isFrontendApiError } from '../../../core/errors/api-error.types';
+import { parseApiError } from '../../../core/errors/api-error.mapper';
 
 interface LoginFormValue {
   email: string;
   password: string;
+}
+
+function isInternalReturnUrl(url: string): boolean {
+  if (!url || typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (trimmed.length === 0) return false;
+  if (/^(https?:)?\/\//i.test(trimmed)) return false;
+  if (trimmed.includes('://')) return false;
+  if (!trimmed.startsWith('/')) return false;
+  if (trimmed.startsWith('//') || trimmed.startsWith('/\\')) return false;
+  if (trimmed === '/login' || trimmed.startsWith('/login?') || trimmed === '/403' || trimmed === '/404') return false;
+  return true;
 }
 
 @Component({
@@ -114,6 +130,9 @@ interface LoginFormValue {
 export class LoginFormComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly permissions = inject(PermissionService);
+  private readonly companyContext = inject(CompanyContextService);
 
   loading = signal(false);
   error = signal<string | null>(null);
@@ -146,7 +165,12 @@ export class LoginFormComponent {
         if (res.requiresTwoFactor) {
           void this.router.navigate(['/two-factor'], { state: { challenge: res.challenge } });
         } else {
-          void this.router.navigateByUrl('/dashboard');
+          // Carregar permissões e contexto após login sucesso antes de navegar
+          this.permissions.loadPermissions();
+          this.companyContext.loadCompanies();
+          const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+          const target = returnUrl && isInternalReturnUrl(returnUrl) ? returnUrl : '/dashboard';
+          void this.router.navigateByUrl(target);
         }
       },
       error: (err: unknown) => {
@@ -157,19 +181,44 @@ export class LoginFormComponent {
   }
 
   private toMessage(err: unknown): string {
-    if (err !== null && typeof err === 'object' && 'message' in err) {
-      const m = (err as { message: unknown }).message;
-      if (typeof m === 'string') {
-        if (m.toLowerCase().includes('network') || m.toLowerCase().includes('ligar')) return 'Não foi possível ligar ao servidor. Tente novamente.';
-        return m;
+    const fe: FrontendApiError | null = isFrontendApiError(err) ? err : (() => {
+      try {
+        return parseApiError(err);
+      } catch {
+        return null;
+      }
+    })();
+
+    if (fe) {
+      // Prioridade: código conhecido + mensagem conhecida
+      if (fe.status === 401) return 'Email ou palavra-passe incorretos. Verifique os dados e tente novamente.';
+      // Backend devolve 400 INVALID_DATA ("Invalid credentials") quando o login falha
+      if (fe.status === 400 && (fe.code === 'INVALID_DATA' || fe.message.toLowerCase().includes('invalid credentials'))) {
+        return 'Email ou palavra-passe incorretos. Verifique os dados e tente novamente.';
+      }
+      if (fe.status === 429) {
+        const retry = fe.retryAfterSeconds;
+        return retry !== null && retry > 0 ? `Demasiadas tentativas. Tente novamente em ${retry} segundos.` : 'Demasiadas tentativas. Tente novamente mais tarde.';
+      }
+      if (fe.status === 0) return 'Não foi possível contactar o servidor. Tente novamente.';
+      if (fe.code === 'VALIDATION_ERROR' && fe.details.length > 0) {
+        return fe.details.map((d) => d.message).join(' ');
+      }
+      // Mensagem segura do backend (já sanitizada pelo mapper para 500)
+      if (fe.message && fe.message.trim().length > 0) {
+        // Para 500, mapper já devolveu genérica segura
+        return fe.message;
       }
     }
-    if (err !== null && typeof err === 'object' && 'status' in err) {
-      const status = (err as { status: unknown }).status;
-      if (status === 401) return 'Email ou palavra-passe inválidos.';
-      if (status === 403) return 'Acesso negado.';
-      if (status === 429) return 'Demasiadas tentativas. Tente novamente mais tarde.';
-      if (status === 0) return 'Não foi possível ligar ao servidor. Tente novamente.';
+
+    if (err !== null && typeof err === 'object' && 'message' in err) {
+      const m = (err as { message: unknown }).message;
+      if (typeof m === 'string' && m.trim().length > 0) {
+        if (m.toLowerCase().includes('network') || m.toLowerCase().includes('ligar')) return 'Não foi possível ligar ao servidor. Tente novamente.';
+        // Evitar expor stack trace
+        if (m.length > 400 || m.toLowerCase().includes('exception')) return 'Ocorreu um erro inesperado. Tente novamente.';
+        return m;
+      }
     }
     return 'Email ou palavra-passe inválidos.';
   }

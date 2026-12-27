@@ -35,13 +35,12 @@ export class WorkspacePage {
     this.input.set('');
     setTimeout(()=>{
       let ans='Não encontrei dados. Tenta: <b>Quanto vendemos este mês?</b>';
-      let cite='Nenhuma tool invocada';
       const low=q.toLowerCase();
-      if(low.includes('vendemos')||low.includes('vendas')){ans='Total vendido em <b>Setembro 2026</b>: <b>48.250.000 Kz</b> (284 docs).'; cite='tool getSalesSummary()';}
-      else if(low.includes('obriga')){ans='<b>1 obrigação VENCIDA</b>: IVA Agosto 1.180.000 Kz.'; cite='tool getTaxObligations()';}
-      else if(low.includes('pipeline')){ans='Pipeline <b>159.200.000 Kz</b>. Maior: Contrato Anual AgroBenguela 68M.'; cite='tool getPipelineValue()';}
-      else if(low.includes('stock')){ans='<b>2 produtos em ruptura</b> — SKU-CC-001.'; cite='tool getStockAlerts()';}
-      this.messages.update((ms) => [...ms, { id: id + 1, role: 'ai', text: ans + '<div class="cite"><i class="fa-solid fa-quote-left"></i> ' + cite + '</div>' }]);
+      if(low.includes('vendemos')||low.includes('vendas')){ans='Total vendido em <b>Setembro 2026</b>: <b>48.250.000 Kz</b> (284 docs).';}
+      else if(low.includes('obriga')){ans='<b>1 obrigação VENCIDA</b>: IVA Agosto 1.180.000 Kz.';}
+      else if(low.includes('pipeline')){ans='Pipeline <b>159.200.000 Kz</b>. Maior: Contrato Anual AgroBenguela 68M.';}
+      else if(low.includes('stock')){ans='<b>2 produtos em ruptura</b>.';}
+      this.messages.update((ms) => [...ms, { id: id + 1, role: 'ai', text: ans }]);
     }, 600);
   }
 }

@@ -13,14 +13,8 @@ import { MODULE_NAVIGATION } from '../../../core/config/module-navigation.config
       <i class="fa-regular fa-face-smile" style="font-size:40px; color:var(--blue-3); margin-bottom:14px; display:block"></i>
       <h3 style="font-size:16px; font-weight:700; margin-bottom:8px;">Em construção</h3>
       <p class="mini" style="max-width:480px; margin:0 auto 16px;">
-        Esta funcionalidade segue o contrato do módulo <b>{{ moduleLabel }}</b> — <b>{{ title }}</b>. O backend é a fonte da verdade;
-        a UI renderiza apenas dados devolvidos pela API.
+        Estamos a preparar <b>{{ title }}</b> no módulo <b>{{ moduleLabel }}</b>. Voltará a estar disponível em breve.
       </p>
-      <div class="pill-row" style="justify-content:center">
-        <span class="badge blue">RBAC</span>
-        <span class="badge violet">Lazy Loaded</span>
-        <span class="badge gray">Type-Safe</span>
-      </div>
     </div>
   `,
 })
