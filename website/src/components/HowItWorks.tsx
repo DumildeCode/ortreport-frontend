@@ -27,7 +27,7 @@ const blueBgVariants = {
 
 export default function HowItWorks() {
   return (
-    <section id="como-funciona" className="py-16 sm:py-24 bg-white dark:bg-gray-950 transition-colors">
+    <section id="como-funciona" className="py-16 sm:py-24 bg-white dark:bg-gray-950 transition-colors overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
         <motion.div
