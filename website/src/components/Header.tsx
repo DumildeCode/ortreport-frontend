@@ -1,0 +1,220 @@
+import { useState, useEffect } from 'react';
+import { Menu, X } from 'lucide-react';
+// @ts-ignore
+import logo from '../assets/images/logo.png';
+import { changeLanguage } from '../utils/googleTranslate';
+import { APP_LOGIN_URL } from '../config/site';
+
+interface HeaderProps {
+  isDark: boolean
+  toggleDarkMode: () => void
+}
+
+export default function Header({ isDark, toggleDarkMode }: HeaderProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [language, setLanguage] = useState('pt');
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [menuColor, setMenuColor] = useState('blue');
+  const [applyShadow, setApplyShadow] = useState(false);
+
+  const languages = [
+    { code: 'pt', img: 'https://flagcdn.com/w40/ao.png' },
+    { code: 'en', img: 'https://flagcdn.com/w40/gb.png' },
+    { code: 'fr', img: 'https://flagcdn.com/w40/fr.png' },
+    { code: 'es', img: 'https://flagcdn.com/w40/es.png' },
+  ];
+
+  useEffect(() => {
+    const savedLang = localStorage.getItem('lang');
+    if (savedLang) {
+      setLanguage(savedLang);
+      changeLanguage(savedLang);
+    } else {
+      setLanguage('pt');
+      changeLanguage('pt');
+    }
+  }, []);
+
+  const handleLangChange = (lang: string) => {
+    setLanguage(lang);
+    changeLanguage(lang);
+    setDropdownOpen(false);
+    setIsOpen(false);
+  };
+
+  const toggleMenu = () => setIsOpen(!isOpen);
+
+  useEffect(() => {
+    const sections = Array.from(document.querySelectorAll('section'));
+    const footer = document.querySelector('footer');
+
+    const onScroll = () => {
+      let currentColor = 'blue';
+      setApplyShadow(window.scrollY > 20);
+
+      const elements = footer ? [...sections, footer] : [...sections];
+
+      elements.forEach(sec => {
+        if (!sec) return;
+        const rect = sec.getBoundingClientRect();
+        if (rect.top <= 120 && rect.bottom >= 120) {
+          const bg = window.getComputedStyle(sec);
+          const bgImage = bg.backgroundImage;
+
+          if (
+            bgImage.includes('blue') ||
+            bgImage.includes('rgb(37') ||
+            bgImage.includes('gradient')
+          ) {
+            currentColor = 'white';
+          } else {
+            currentColor = 'blue';
+          }
+        }
+      });
+
+      setMenuColor(currentColor);
+    };
+
+    window.addEventListener('scroll', onScroll);
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const currentFlag = languages.find(l => l.code === language)?.img;
+
+  return (
+    <header className="fixed top-4 left-0 right-0 z-50 px-4">
+      <div className="mx-auto w-full lg:w-[740px] max-w-full">
+
+        {/* Desktop */}
+        <nav className="hidden lg:flex bg-white dark:bg-gray-900 backdrop-blur-md rounded-full shadow-lg px-8 py-3 items-center justify-center transition-colors">
+          <div className="flex items-center gap-10">
+            <a href="/">
+              <img
+                src={logo}
+                alt="ContaFácil"
+                className={`h-10 w-auto transition-all ${applyShadow ? 'drop-shadow-lg' : ''}`}
+              />
+            </a>
+
+            <div
+              className="flex items-center gap-8 text-black dark:text-white font-medium opacity-80"
+              style={{ fontFamily: 'Inter, sans-serif', fontWeight: 500, fontSize: '10px' }}
+            >
+              <a href="#funcionalidades">Funcionalidades</a>
+              <a href="#como-funciona">Como funciona</a>
+              <a href="#precos">Preços</a>
+              <a href="#depoimentos">Testemunhos</a>
+              <a href="#faq">FAQ</a>
+            </div>
+          </div>
+
+          {/* Idiomas desktop */}
+          <div className="relative ml-4 flex items-center">
+
+            <button onClick={() => setDropdownOpen(!dropdownOpen)}>
+              <img src={currentFlag} alt="lang" className="w-7 h-7 rounded-full" />
+            </button>
+
+            {dropdownOpen && (
+              <div className="absolute top-full w-10 right-0 mt-2 bg-white dark:bg-gray-800 shadow-lg rounded-xl p-2 flex flex-col gap-2">
+                {languages.map(lang => (
+                  <button key={lang.code} onClick={() => handleLangChange(lang.code)}>
+                    <img src={lang.img} className="w-7 h-7 rounded-full hover:scale-110 transition" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Darkmode desktop — MESMO TAMANHO DAS BANDEIRAS */}
+          <button
+  onClick={toggleDarkMode}
+  className="ml-4 w-7 h-7 flex items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700 align-middle"
+>
+
+            {isDark ? '🌞' : '🌙'}
+          </button>
+
+          {/* Entrar no sistema */}
+          <a
+            href={APP_LOGIN_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ml-4 px-4 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold transition"
+            style={{ fontFamily: 'Inter, sans-serif', fontSize: '11px' }}
+          >
+            Entrar
+          </a>
+        </nav>
+
+        {/* Mobile header */}
+        <div className="lg:hidden w-full flex items-center justify-between px-4">
+          <a href="/">
+            <img src={logo} alt="ContaFácil" className={`h-9 ${applyShadow ? 'drop-shadow-lg' : ''}`} />
+          </a>
+
+          <div className="flex items-center gap-2 leading-none">
+
+
+            {/* Idiomas mobile */}
+            <div className="relative">
+              <button onClick={() => setDropdownOpen(!dropdownOpen)}>
+                <img src={currentFlag} alt="lang" className="w-8 h-8 rounded-full" />
+              </button>
+
+              {dropdownOpen && (
+                <div className="absolute w-10 right-0 mt-2 bg-white dark:bg-gray-800 shadow-lg rounded-xl p-2 flex flex-col gap-2">
+                  {languages.map(lang => (
+                    <button key={lang.code} onClick={() => handleLangChange(lang.code)}>
+                      <img src={lang.img} className="w-7 h-7 rounded-full hover:scale-110 transition" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Darkmode mobile — MESMO TAMANHO DAS BANDEIRAS */}
+            <button
+              onClick={toggleDarkMode}
+              className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700"
+            >
+              {isDark ? '🌞' : '🌙'}
+            </button>
+
+            {/* Hamburger */}
+            <button onClick={toggleMenu}>
+              {isOpen
+                ? <X size={28} className={menuColor === 'white' ? 'text-white' : 'text-blue-700'} />
+                : <Menu size={28} className={menuColor === 'white' ? 'text-white' : 'text-blue-700'} />}
+            </button>
+          </div>
+        </div>
+
+        {/* Menu mobile */}
+        {isOpen && (
+          <div className="lg:hidden absolute top-16 left-1/2 -translate-x-1/2 w-11/12 max-w-sm bg-white dark:bg-gray-900 rounded-2xl shadow-2xl py-8 flex flex-col items-center gap-6">
+            <a href="#funcionalidades" className="text-black dark:text-white" onClick={() => setIsOpen(false)}>Funcionalidades</a>
+            <a href="#como-funciona" className="text-black dark:text-white" onClick={() => setIsOpen(false)}>Como funciona</a>
+            <a href="#precos" className="text-black dark:text-white" onClick={() => setIsOpen(false)}>Preços</a>
+            <a href="#depoimentos" className="text-black dark:text-white" onClick={() => setIsOpen(false)}>Testemunhos</a>
+            <a href="#faq" className="text-black dark:text-white" onClick={() => setIsOpen(false)}>FAQ</a>
+            <a
+              href={APP_LOGIN_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-6 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold transition"
+              onClick={() => setIsOpen(false)}
+            >
+              Entrar
+            </a>
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}
+
+
+
