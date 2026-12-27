@@ -1,7 +1,8 @@
 import { Component, EventEmitter, Output, computed, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { ModuleNavigation } from '../../core/config/module-navigation.config';
+import { isSidebarItemVisible, ModuleNavigation, SidebarItem } from '../../core/config/module-navigation.config';
 import { PermissionService } from '../../core/services/permission.service';
+import { DashboardFacade } from '../../features/dashboard/providers/dashboard-facade.service';
 
 @Component({
   selector: 'app-module-sidebar',
@@ -50,8 +51,41 @@ export class ModuleSidebarComponent {
   @Output() toggle = new EventEmitter<void>();
 
   private readonly permissions = inject(PermissionService);
+  private readonly dashboardFacade = inject(DashboardFacade, { optional: true });
 
-  readonly visibleSidebar = computed(() =>
-    this.module().sidebar.filter((item) => !item.requiredPermission || this.permissions.hasPermission(item.requiredPermission)),
+  private readonly baseVisible = computed(() =>
+    this.module().sidebar.filter((item) =>
+      isSidebarItemVisible(
+        item,
+        (p) => this.permissions.hasPermission(p),
+        (ps) => this.permissions.hasAnyPermission(ps),
+        (ps) => this.permissions.hasAllPermissions(ps),
+      ),
+    ),
   );
+
+  readonly visibleSidebar = computed<readonly (SidebarItem & { readonly badge?: number })[]>(() => {
+    const base = this.baseVisible();
+    const mod = this.module();
+    // Dashboard alertas badge dinâmico derivado de GET /api/reports/dashboard
+    if (mod.id === 'dashboard') {
+      const facade = this.dashboardFacade;
+      const d = facade?.dashboard();
+      let alertCount = 0;
+      if (d) {
+        if (d.sales.pendingInvoices > 0) alertCount++;
+        if (d.financial.accountsPayable > 0) alertCount++;
+        if (d.crm.openOpportunities > 0) alertCount++;
+        if (d.assets.inMaintenance > 0) alertCount++;
+        if (d.sales.cancelledInvoices > 0) alertCount++;
+      }
+      return base.map((item) => {
+        if (item.id === 'alertas') {
+          return alertCount > 0 ? { ...item, badge: alertCount } : { ...item, badge: undefined };
+        }
+        return item;
+      });
+    }
+    return base;
+  });
 }

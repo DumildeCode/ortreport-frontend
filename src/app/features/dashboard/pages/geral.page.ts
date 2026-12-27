@@ -1,101 +1,218 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { KpiCardComponent } from '../../../shared/components/kpi-card/kpi-card.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
-import { NotificationService } from '../../../core/services/notification.service';
-
-interface Kpi {
-  readonly label: string;
-  readonly value: string;
-  readonly delta: string;
-  readonly up: boolean;
-  readonly icon: string;
-  readonly variant: '' | 'g' | 'a' | 'v' | 'r';
-}
+import { KpiCardComponent } from '../../../shared/components/kpi-card/kpi-card.component';
+import { DashboardFacade } from '../providers/dashboard-facade.service';
+import { CompanyContextService } from '../../../core/services/company-context.service';
+import { formatKz, formatCount, formatPercent, formatLastUpdated } from '../utils/dashboard-formatters';
 
 @Component({
   selector: 'app-geral-page',
   standalone: true,
   imports: [PageHeaderComponent, KpiCardComponent, RouterLink],
   template: `
-    <app-page-header title="Visão Geral" moduleLabel="Dashboard" description="Visão consolidada de todos os módulos do ERP" />
+    <app-page-header
+      title="Visão Geral"
+      moduleLabel="Dashboard"
+      [description]="headerDescription()"
+    />
 
-    <div class="kpis">
-      @for (k of kpis; track k.label) {
-        <app-kpi-card [label]="k.label" [value]="k.value" [delta]="k.delta" [deltaUp]="k.up" [icon]="k.icon" [variant]="k.variant" />
+    <div style="display:flex; gap:10px; align-items:center; margin: 12px 0 16px; flex-wrap:wrap">
+      <span class="mini" style="color:var(--muted)">
+        Empresa: <b>{{ companyContext.activeCompany()?.name ?? '—' }}</b>
+        @if (facade.lastUpdated()) {
+          · {{ formatLastUpdated(facade.lastUpdated()!) }}
+        }
+      </span>
+      <span style="flex:1"></span>
+      <button class="btn sm" type="button" (click)="facade.refresh()" [disabled]="facade.isLoading() || facade.isRefreshing()">
+        @if (facade.isRefreshing()) {
+          <i class="fa-solid fa-spinner fa-spin"></i> Actualizando...
+        } @else {
+          <i class="fa-solid fa-rotate"></i> Actualizar
+        }
+      </button>
+    </div>
+
+    @if (facade.isLoading()) {
+      <div class="kpis">
+        @for (i of [1,2,3,4,5,6,7,8]; track i) {
+          <div class="skeleton" style="height:110px; border-radius:16px"></div>
+        }
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="skeleton sk-line" style="height:180px"></div>
+      </div>
+    } @else if (facade.error(); as err) {
+      <div class="card" style="border-color:var(--red); background:var(--red-soft)">
+        <div class="card-head">
+          <h3><i class="fa-solid fa-triangle-exclamation" style="color:var(--red)"></i> Não foi possível carregar o painel</h3>
+        </div>
+        <p class="mini" style="margin-top:8px">{{ err.message }}</p>
+        @if (err.status === 403) {
+          <p class="mini" style="margin-top:6px">Não tem permissão para ver este painel. Contacte o administrador.</p>
+        } @else if (err.status === 0) {
+          <p class="mini" style="margin-top:6px; color:var(--muted)">Verifique a sua ligação à internet e tente novamente.</p>
+        } @else if (err.status === 429) {
+          <p class="mini" style="margin-top:6px">
+            @if (err.retryAfterSeconds) { Tente novamente em {{ err.retryAfterSeconds }}s. }
+          </p>
+        }
+        <div style="margin-top:14px; display:flex; gap:8px">
+          <button class="btn primary sm" type="button" (click)="facade.loadDashboard()"><i class="fa-solid fa-rotate"></i> Tentar novamente</button>
+          <a routerLink="/reporting" class="btn sm"><i class="fa-solid fa-chart-column"></i> Ir para Reporting</a>
+        </div>
+      </div>
+    } @else if (dashboard(); as d) {
+      <!-- Empty check: todos os totais zero -->
+      @if (isEmpty(d)) {
+        <div class="card" style="text-align:center; padding:32px">
+          <div style="width:56px; height:56px; border-radius:16px; background:var(--blue-soft); display:flex; align-items:center; justify-content:center; margin:0 auto 12px">
+            <i class="fa-solid fa-inbox" style="color:var(--blue); font-size:20px"></i>
+          </div>
+          <h3>Nenhum dado disponível para esta empresa.</h3>
+          <p class="mini" style="margin-top:6px; max-width:520px; margin-inline:auto">
+            O backend não retornou movimentos, facturas ou oportunidades para <b>{{ companyContext.activeCompany()?.name }}</b>.
+            Crie um lançamento, uma factura ou uma oportunidade para ver KPIs.
+          </p>
+          <div style="margin-top:14px; display:flex; gap:8px; justify-content:center">
+            <a routerLink="/accounting/movimentos" class="btn sm"><i class="fa-solid fa-book"></i> Lançamentos</a>
+            <a routerLink="/invoicing/documentos" class="btn sm"><i class="fa-solid fa-file-invoice"></i> Facturas</a>
+          </div>
+        </div>
+      } @else {
+        <!-- Financeiro -->
+        <div class="mini" style="font-weight:700; letter-spacing:0.04em; text-transform:uppercase; margin:14px 2px 8px; color:var(--muted)">Financeiro</div>
+        <div class="kpis">
+          <app-kpi-card label="Receita Total" [value]="fmtKz(d.financial.totalRevenue)" delta="Treasury INFLOW" [deltaUp]="true" icon="fa-coins" variant="" />
+          <app-kpi-card label="Despesas" [value]="fmtKz(d.financial.totalExpenses)" delta="Treasury OUTFLOW" [deltaUp]="false" icon="fa-arrow-trend-down" variant="a" />
+          <app-kpi-card label="Fluxo Caixa Líquido" [value]="fmtKz(d.financial.netCashFlow)" [delta]="d.financial.netCashFlow >= 0 ? 'Positivo' : 'Negativo'" [deltaUp]="d.financial.netCashFlow >= 0" icon="fa-wallet" [variant]="d.financial.netCashFlow >= 0 ? 'g' : 'r'" />
+          <app-kpi-card label="Contas a Receber" [value]="fmtKz(d.financial.accountsReceivable)" delta="EMITIDO" icon="fa-file-invoice-dollar" variant="v" />
+          <app-kpi-card label="Contas a Pagar" [value]="fmtKz(d.financial.accountsPayable)" delta="PENDING" icon="fa-file-invoice" variant="a" />
+          <app-kpi-card label="Facturas Pendentes" [value]="fmtKz(d.financial.pendingInvoicesTotal)" [delta]="fmtCount(d.financial.totalInvoices) + ' docs'" icon="fa-hourglass-half" variant="" />
+        </div>
+
+        <!-- Receita vs Despesa — comparação real de dois valores (sem série mensal fake) -->
+        <div class="card" style="margin-top:14px">
+          <div class="card-head">
+            <h3><i class="fa-solid fa-scale-balanced"></i> Receita vs Despesa — comparativo real</h3>
+            <span class="hint">Comparativo do período</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:end; padding:12px 0">
+            <div>
+              <div class="mini" style="font-weight:700">Receita</div>
+              <div style="font-size:22px; font-weight:800; color:#1B75BB">{{ fmtKz(d.financial.totalRevenue) }}</div>
+              <div style="height:12px; background:var(--border); border-radius:999px; margin-top:8px; overflow:hidden">
+                <div style="height:100%; background:#1B75BB; border-radius:999px" [style.width.%]="barWidth(d.financial.totalRevenue, d.financial.totalRevenue + d.financial.totalExpenses)"></div>
+              </div>
+            </div>
+            <div>
+              <div class="mini" style="font-weight:700">Despesa</div>
+              <div style="font-size:22px; font-weight:800; color:#EF4444">{{ fmtKz(d.financial.totalExpenses) }}</div>
+              <div style="height:12px; background:var(--border); border-radius:999px; margin-top:8px; overflow:hidden">
+                <div style="height:100%; background:#EF4444; border-radius:999px" [style.width.%]="barWidth(d.financial.totalExpenses, d.financial.totalRevenue + d.financial.totalExpenses)"></div>
+              </div>
+            </div>
+          </div>
+          <p class="mini" style="margin-top:8px; color:var(--muted)">Saldo: <b [style.color]="d.financial.netCashFlow >= 0 ? 'var(--green)' : 'var(--red)'">{{ fmtKz(d.financial.netCashFlow) }}</b> · Empresa {{ companyContext.activeCompany()?.name }}</p>
+        </div>
+
+        <!-- Vendas -->
+        <div class="mini" style="font-weight:700; letter-spacing:0.04em; text-transform:uppercase; margin:18px 2px 8px; color:var(--muted)">Vendas</div>
+        <div class="kpis">
+          <app-kpi-card label="Total Vendido" [value]="fmtKz(d.sales.totalSales)" [delta]="fmtCount(d.sales.emittedInvoices) + ' emitidas'" icon="fa-cart-shopping" />
+          <app-kpi-card label="Pagas" [value]="fmtCount(d.sales.paidInvoices)" delta="PAGO" [deltaUp]="true" icon="fa-circle-check" variant="g" />
+          <app-kpi-card label="Pendentes" [value]="fmtCount(d.sales.pendingInvoices)" delta="RASCUNHO" icon="fa-hourglass-half" variant="a" />
+          <app-kpi-card label="Anuladas" [value]="fmtCount(d.sales.cancelledInvoices)" delta="ANULADO" icon="fa-ban" variant="r" />
+          <app-kpi-card label="Notas Crédito" [value]="fmtKz(d.sales.creditNotesTotal)" icon="fa-file-circle-minus" variant="" />
+          <app-kpi-card label="IVA Total" [value]="fmtKz(d.sales.taxTotal)" icon="fa-percent" variant="v" />
+        </div>
+
+        <!-- CRM -->
+        <div class="mini" style="font-weight:700; letter-spacing:0.04em; text-transform:uppercase; margin:18px 2px 8px; color:var(--muted)">CRM</div>
+        <div class="kpis">
+          <app-kpi-card label="Leads" [value]="fmtCount(d.crm.totalLeads)" icon="fa-user-plus" />
+          <app-kpi-card label="Oportunidades Abertas" [value]="fmtCount(d.crm.openOpportunities)" delta="WON/LOST excluídos" icon="fa-bullseye" variant="a" />
+          <app-kpi-card label="Pipeline" [value]="fmtKz(d.crm.pipelineValue)" icon="fa-diagram-project" variant="v" />
+          <app-kpi-card label="Ganhos" [value]="fmtCount(d.crm.wonCount)" delta="WON" [deltaUp]="true" icon="fa-trophy" variant="g" />
+          <app-kpi-card label="Perdidas" [value]="fmtCount(d.crm.lostCount)" delta="LOST" icon="fa-circle-xmark" variant="r" />
+          <app-kpi-card label="Conversão" [value]="fmtPct(d.crm.conversionRate)" icon="fa-chart-line" variant="" />
+          <app-kpi-card label="Comissões" [value]="fmtKz(d.crm.totalCommissions)" icon="fa-sack-dollar" variant="" />
+        </div>
+
+        <!-- Activos -->
+        <div class="mini" style="font-weight:700; letter-spacing:0.04em; text-transform:uppercase; margin:18px 2px 8px; color:var(--muted)">Activos Fixos</div>
+        <div class="kpis">
+          <app-kpi-card label="Total Activos" [value]="fmtCount(d.assets.totalAssets)" icon="fa-industry" />
+          <app-kpi-card label="Valor Aquisição" [value]="fmtKz(d.assets.totalAcquisitionValue)" icon="fa-coins" variant="" />
+          <app-kpi-card label="Valor Líquido" [value]="fmtKz(d.assets.totalNetBookValue)" icon="fa-scale-balanced" variant="g" />
+          <app-kpi-card label="Depreciação Acumulada" [value]="fmtKz(d.assets.accumulatedDepreciation)" icon="fa-chart-line" variant="a" />
+          <app-kpi-card label="Depreciação Mensal" [value]="fmtKz(d.assets.monthlyDepreciation)" delta="mês actual Africa/Luanda" icon="fa-calendar" variant="" />
+          <app-kpi-card label="Em Manutenção" [value]="fmtCount(d.assets.inMaintenance)" icon="fa-wrench" variant="v" />
+          <app-kpi-card label="Alienados" [value]="fmtCount(d.assets.disposed)" icon="fa-right-from-bracket" variant="r" />
+        </div>
+
+        <!-- Atalhos (UI config permitido) -->
+        <div class="grid-2" style="margin-top:18px">
+          <div class="card">
+            <div class="card-head"><h3><i class="fa-solid fa-bolt"></i> Atalhos Rápidos</h3></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+              <a class="btn" routerLink="/invoicing/documentos" style="justify-content:flex-start; padding:14px"><i class="fa-solid fa-file-circle-plus" style="color:var(--blue)"></i> Nova Factura</a>
+              <a class="btn" routerLink="/accounting/movimentos" style="justify-content:flex-start; padding:14px"><i class="fa-solid fa-pen-to-square" style="color:var(--blue)"></i> Novo Lançamento</a>
+              <a class="btn" routerLink="/treasury/movimentos" style="justify-content:flex-start; padding:14px"><i class="fa-solid fa-money-bill-transfer" style="color:var(--blue)"></i> Movimento Tesouraria</a>
+              <a class="btn" routerLink="/crm/leads" style="justify-content:flex-start; padding:14px"><i class="fa-solid fa-user-plus" style="color:var(--blue)"></i> Novo Lead</a>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3><i class="fa-solid fa-clock-rotate-left"></i> Última actualização</h3></div>
+            <p class="mini" style="margin-top:6px">Sincronizado em <b>{{ formatLastUpdated(facade.lastUpdated()!) }}</b></p>
+            <p class="mini" style="margin-top:4px; color:var(--muted)">Empresa <b>{{ companyContext.activeCompany()?.name }}</b></p>
+            <div style="margin-top:12px; display:flex; gap:8px">
+              <button class="btn primary sm" type="button" (click)="facade.refresh()" [disabled]="facade.isRefreshing()"><i class="fa-solid fa-rotate"></i> Actualizar agora</button>
+              <a routerLink="/reporting" class="btn sm"><i class="fa-solid fa-chart-column"></i> Ver Reporting</a>
+            </div>
+          </div>
+        </div>
       }
-    </div>
-
-    <div class="card">
-      <div class="card-head">
-        <h3><i class="fa-solid fa-chart-line"></i> Receita vs Despesa — 2026</h3>
-        <span class="hint">Valores em milhões Kz</span>
-      </div>
-      <svg viewBox="0 0 760 230" style="width:100%; height:auto">
-        <line x1="50" y1="18" x2="742" y2="18" stroke="var(--border)" stroke-width="1" />
-        <line x1="50" y1="76" x2="742" y2="76" stroke="var(--border)" stroke-width="1" />
-        <line x1="50" y1="134" x2="742" y2="134" stroke="var(--border)" stroke-width="1" />
-        <line x1="50" y1="202" x2="742" y2="202" stroke="var(--border)" stroke-width="1" />
-        <!-- Receita -->
-        <path d="M50,120 L110,95 L170,105 L230,70 L290,80 L350,45 L410,55 L470,35 L530,18 L590,30 L650,12 L742,10" fill="none" stroke="#1B75BB" stroke-width="2.2" />
-        <!-- Despesa -->
-        <path d="M50,155 L110,148 L170,152 L230,130 L290,135 L350,120 L410,125 L470,115 L530,105 L590,112 L650,98 L742,92" fill="none" stroke="#EF4444" stroke-width="2.2" />
-      </svg>
-      <div class="legend">
-        <span><i style="background:#1B75BB"></i> Receita</span>
-        <span><i style="background:#EF4444"></i> Despesa</span>
-      </div>
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-head"><h3><i class="fa-solid fa-clock-rotate-left"></i> Actividade Recente</h3></div>
-        <div class="table-wrap">
-          <table>
-            <tbody>
-              @for (a of atividade; track a[0]) {
-                <tr>
-                  <td style="width:34px"><span class="badge blue" style="padding:3px 7px"><i class="fa-solid fa-circle"></i></span></td>
-                  <td><b>{{ a[0] }}</b><div class="mini" style="margin-top:3px">{{ a[1] }}</div></td>
-                  <td style="text-align:right" class="mini">{{ a[2] }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h3><i class="fa-solid fa-bolt"></i> Atalhos Rápidos</h3></div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
-          <a class="btn" routerLink="/invoicing/documentos" style="justify-content:flex-start; padding:14px"><i class="fa-solid fa-file-circle-plus" style="color:var(--blue)"></i> Nova Factura</a>
-          <a class="btn" routerLink="/accounting/lancamentos" style="justify-content:flex-start; padding:14px"><i class="fa-solid fa-pen-to-square" style="color:var(--blue)"></i> Novo Lançamento</a>
-          <a class="btn" routerLink="/treasury/movimentos" style="justify-content:flex-start; padding:14px"><i class="fa-solid fa-money-bill-transfer" style="color:var(--blue)"></i> Movimento Tesouraria</a>
-          <a class="btn" routerLink="/crm/leads" style="justify-content:flex-start; padding:14px"><i class="fa-solid fa-user-plus" style="color:var(--blue)"></i> Novo Lead</a>
-          <button class="btn" style="justify-content:flex-start; padding:14px" (click)="notify()"><i class="fa-solid fa-boxes-stacked" style="color:var(--blue)"></i> Entrada de Stock</button>
-          <button class="btn" style="justify-content:flex-start; padding:14px" (click)="notify()"><i class="fa-solid fa-clock" style="color:var(--blue)"></i> Agendar Relatório</button>
-        </div>
-      </div>
-    </div>
+    }
   `,
 })
-export class GeralPage {
-  private readonly notifyService = inject(NotificationService);
+export class GeralPage implements OnInit, OnDestroy {
+  readonly facade = inject(DashboardFacade);
+  readonly companyContext = inject(CompanyContextService);
 
-  readonly kpis: readonly Kpi[] = [
-    { label: 'Receita Total', value: '48.250.000,00 Kz', delta: '+12,4%', up: true, icon: 'fa-coins', variant: '' },
-    { label: 'Despesas', value: '29.870.000,00 Kz', delta: '+4,1%', up: false, icon: 'fa-arrow-trend-down', variant: 'a' },
-    { label: 'Margem Líquida', value: '38,1%', delta: '+2,3pp', up: true, icon: 'fa-chart-line', variant: 'g' },
-    { label: 'Contas a Receber', value: '12.460.000,00 Kz', delta: '-3,2%', up: true, icon: 'fa-file-invoice-dollar', variant: 'v' },
-  ];
+  ngOnInit(): void {
+    this.facade.loadDashboard();
+  }
 
-  readonly atividade: readonly (readonly [string, string, string])[] = [
-    ['Factura FT2026-000284 emitida', 'Invoicing', 'há 12 min'],
-    ['Pagamento de 850.000 Kz recebido', 'Treasury', 'há 34 min'],
-    ['Lançamento LAN-2026-000912 confirmado', 'Accounting', 'há 1 h'],
-    ['Oportunidade "Expansão Benguela" → WON', 'CRM', 'há 2 h'],
-  ];
+  ngOnDestroy(): void {
+    // Não limpar estado aqui — manter cache durante navegação; CompanyContext switch já limpa via geração
+  }
 
-  notify(): void {
-    this.notifyService.show('info', 'Em desenvolvimento', 'Funcionalidade disponível em breve.');
+  headerDescription(): string {
+    const co = this.companyContext.activeCompany()?.name ?? '—';
+    return `Visão executiva consolidada da empresa ${co}`;
+  }
+
+  dashboard = this.facade.dashboard;
+
+  fmtKz = formatKz;
+  fmtCount = formatCount;
+  fmtPct = formatPercent;
+  formatLastUpdated = formatLastUpdated;
+
+  barWidth(value: number, total: number): number {
+    if (total <= 0) return 0;
+    return Math.max(4, Math.min(100, (value / total) * 100));
+  }
+
+  isEmpty(d: import('../models/dashboard.model').MainDashboard): boolean {
+    const f = d.financial, s = d.sales, c = d.crm, a = d.assets;
+    return (
+      f.totalRevenue === 0 && f.totalExpenses === 0 && f.totalInvoices === 0 &&
+      s.totalSales === 0 && s.emittedInvoices === 0 &&
+      c.totalLeads === 0 && c.openOpportunities === 0 &&
+      a.totalAssets === 0
+    );
   }
 }

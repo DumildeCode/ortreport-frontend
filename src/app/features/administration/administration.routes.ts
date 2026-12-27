@@ -1,13 +1,54 @@
-
 import { Routes } from '@angular/router';
-export const ADMINISTRATION_ROUTES: Routes=[
-  {path:'',redirectTo:'empresas',pathMatch:'full'},
-  {path:'empresas',loadComponent:()=>import('../../shared/components/placeholder/placeholder.page').then(m=>m.PlaceholderPage),data:{title:'Empresas',description:'Gestão multi-empresa'}},
-  {path:'utilizadores',loadComponent:()=>import('../../shared/components/placeholder/placeholder.page').then(m=>m.PlaceholderPage),data:{title:'Utilizadores',description:'Gestão de utilizadores'}},
-  {path:'roles',loadComponent:()=>import('../../shared/components/placeholder/placeholder.page').then(m=>m.PlaceholderPage),data:{title:'Roles',description:'Roles e permissões'}},
-  {path:'permissoes',loadComponent:()=>import('../../shared/components/placeholder/placeholder.page').then(m=>m.PlaceholderPage),data:{title:'Permissões',description:'Catálogo de permissões'}},
-  {path:'sessoes',loadComponent:()=>import('../../shared/components/placeholder/placeholder.page').then(m=>m.PlaceholderPage),data:{title:'Sessões',description:'Sessões activas'}},
-  {path:'auditoria',loadComponent:()=>import('../../shared/components/placeholder/placeholder.page').then(m=>m.PlaceholderPage),data:{title:'Auditoria',description:'Registo append-only'}},
-  {path:'dashboard',loadComponent:()=>import('../../shared/components/placeholder/placeholder.page').then(m=>m.PlaceholderPage),data:{title:'Dashboard',description:'Dashboard administração'}},
-  {path:'definicoes',loadComponent:()=>import('../../shared/components/placeholder/placeholder.page').then(m=>m.PlaceholderPage),data:{title:'Definições',description:'Definições'}},
+import { permissionGuard } from '../../core/guards/permission.guard';
+
+export const ADMINISTRATION_ROUTES: Routes = [
+  { path: '', redirectTo: 'empresas', pathMatch: 'full' },
+  {
+    path: 'empresas',
+    canActivate: [permissionGuard],
+    data: { permission: 'USER_MANAGE' },
+    loadComponent: () => import('./pages/empresas.page').then((m) => m.EmpresasPage),
+  },
+  {
+    path: 'utilizadores',
+    canActivate: [permissionGuard],
+    data: { permission: 'USER_MANAGE' },
+    loadComponent: () => import('./pages/utilizadores.page').then((m) => m.UtilizadoresPage),
+  },
+  {
+    path: 'roles',
+    canActivate: [permissionGuard],
+    data: { permission: 'ROLE_MANAGE' },
+    loadComponent: () => import('./pages/roles.page').then((m) => m.RolesPage),
+  },
+  {
+    path: 'permissoes',
+    canActivate: [permissionGuard],
+    data: { permission: 'ROLE_MANAGE' },
+    loadComponent: () => import('./pages/permissoes.page').then((m) => m.PermissoesPage),
+  },
+  {
+    path: 'sessoes',
+    canActivate: [permissionGuard],
+    data: { permission: 'USER_MANAGE' },
+    loadComponent: () => import('./pages/sessoes.page').then((m) => m.SessoesPage),
+  },
+  {
+    path: 'auditoria',
+    canActivate: [permissionGuard],
+    data: { permissions: ['USER_MANAGE', 'ROLE_MANAGE'], permissionMode: 'ANY' },
+    loadComponent: () => import('./pages/auditoria.page').then((m) => m.AuditoriaPage),
+  },
+  {
+    path: 'dashboard',
+    canActivate: [permissionGuard],
+    data: { permissions: ['USER_MANAGE', 'ROLE_MANAGE'], permissionMode: 'ANY' },
+    loadComponent: () => import('./pages/dashboard.page').then((m) => m.AdminDashboardPage),
+  },
+  {
+    path: 'definicoes',
+    canActivate: [permissionGuard],
+    data: { permission: 'USER_MANAGE' },
+    loadComponent: () => import('./pages/definicoes.page').then((m) => m.DefinicoesPage),
+  },
 ];

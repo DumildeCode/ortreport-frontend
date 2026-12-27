@@ -177,7 +177,7 @@ body {
   left: 0;
   right: 0;
   z-index: 200;
-  border-bottom: 2px solid var(--blue);
+  border-bottom: none;
   box-shadow: var(--shadow-sm);
   transition: background 0.3s var(--ease);
 }
@@ -187,7 +187,7 @@ body {
   gap: 10px;
   flex-shrink: 0;
   padding-right: 14px;
-  border-right: 1px solid var(--nav-border);
+  border-right: none;
   transition: color 0.3s var(--ease);
 }
 .brand-logo {
@@ -389,7 +389,7 @@ body {
   gap: 6px;
   overflow-y: auto;
   overflow-x: hidden;
-  box-shadow: var(--shadow-float);
+  box-shadow: none;
   transition:
     width 0.3s var(--ease),
     background 0.3s var(--ease),
@@ -419,7 +419,7 @@ body {
   gap: 11px;
   padding: 10px 10px 14px;
   margin-bottom: 4px;
-  border-bottom: 1px solid var(--nav-border);
+  border-bottom: none;
 }
 .side-head .sh-icon {
   width: 38px;
@@ -518,7 +518,7 @@ body {
 .sub-btn.active i { color: #fff; }
 .sub-btn.active .badge { background: #fff; color: var(--blue); }
 
-.side-foot { margin-top: auto; padding: 14px 8px 0; border-top: 1px solid var(--nav-border); }
+.side-foot { margin-top: auto; padding: 14px 8px 0; border-top: none; }
 .side-card {
   background: linear-gradient(135deg, var(--blue-soft), var(--surface));
   border: 1px solid var(--nav-border);
@@ -978,7 +978,7 @@ tfoot td { padding: 12px 14px; font-weight: 700; background: var(--surface-2); b
   border: none;
   border-radius: 16px;
   padding: 6px;
-  box-shadow: var(--shadow-dock);
+  box-shadow: none;
   pointer-events: auto;
   max-width: 100%;
   overflow-x: auto;
@@ -988,15 +988,7 @@ tfoot td { padding: 12px 14px; font-weight: 700; background: var(--surface-2); b
 }
 .bottom-nav::-webkit-scrollbar { display: none; }
 .bottom-nav::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--blue), transparent);
-  opacity: 0.7;
-  border-radius: 16px 16px 0 0;
+  display: none;
 }
 .nav-item {
   display: flex;
@@ -1053,7 +1045,7 @@ tfoot td { padding: 12px 14px; font-weight: 700; background: var(--surface-2); b
 [data-theme='dark'] .nav-item .nav-tooltip::after { border-top-color: var(--surface-3); }
 .nav-item:hover .nav-tooltip { opacity: 1; transform: translateX(-50%) translateY(0); }
 .nav-item.active .nav-tooltip { display: none; }
-.nav-sep { width: 1px; height: 24px; background: var(--nav-sep); margin: 0 4px; flex-shrink: 0; }
+.nav-sep { display: none; }
 
 /* MODAL / TOAST / PALETTE / SKELETON */
 .modal-backdrop {
