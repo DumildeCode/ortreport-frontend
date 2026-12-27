@@ -139,28 +139,55 @@ export class CompanyContextService {
 
   private extractCompanyList(body: unknown): readonly Company[] | null {
     if (body === null || typeof body !== 'object') return null;
+    let rawList: unknown[] | null = null;
     if (Array.isArray(body)) {
-      const arr = body as unknown[];
-      const filtered = arr.filter((item): item is Company => isCompany(item));
-      return filtered.length > 0 ? filtered : null;
+      rawList = body as unknown[];
+    } else {
+      const obj = body as Record<string, unknown>;
+      if (Array.isArray(obj['content'])) {
+        rawList = obj['content'] as unknown[];
+      } else if (Array.isArray(obj['data'])) {
+        rawList = obj['data'] as unknown[];
+      }
     }
-    const obj = body as Record<string, unknown>;
-    if (Array.isArray(obj['content'])) {
-      const arr = obj['content'] as unknown[];
-      const filtered = arr.filter((item): item is Company => isCompany(item));
-      return filtered.length > 0 ? filtered : null;
-    }
-    if (Array.isArray(obj['data'])) {
-      const arr = obj['data'] as unknown[];
-      const filtered = arr.filter((item): item is Company => isCompany(item));
-      return filtered.length > 0 ? filtered : null;
-    }
-    return null;
+    if (!rawList) return null;
+    const list = rawList
+      .map((item) => toCompany(item))
+      .filter((company): company is Company => company !== null);
+    return list.length > 0 ? list : null;
   }
 }
 
-function isCompany(value: unknown): value is Company {
-  if (value === null || typeof value !== 'object') return false;
+function toCompany(value: unknown): Company | null {
+  if (value === null || typeof value !== 'object') return null;
   const obj = value as Record<string, unknown>;
-  return typeof obj['id'] === 'string' && typeof obj['name'] === 'string';
+  const rawId = obj['id'];
+  const rawName = obj['name'];
+  if ((typeof rawId !== 'string' && typeof rawId !== 'number') || typeof rawName !== 'string') return null;
+
+  const nif = typeof obj['nif'] === 'string' ? obj['nif'] : '';
+  const rawRegime = obj['regime'] ?? obj['vATregime'];
+  const regime = typeof rawRegime === 'string' && rawRegime.trim().length > 0 ? rawRegime : 'GERAL';
+  const rawExercicio = obj['exercicio'];
+  const exercicio = typeof rawExercicio === 'number' ? rawExercicio : new Date().getFullYear();
+  const rawMoeda = obj['moeda'] ?? obj['currency'];
+  const moeda = typeof rawMoeda === 'string' && rawMoeda.trim().length > 0 ? rawMoeda : 'AOA';
+  const rawProvincia = obj['provincia'] ?? obj['province'];
+  const provincia = typeof rawProvincia === 'string' ? rawProvincia : undefined;
+  const rawSector = obj['sector'] ?? obj['industry'];
+  const sector = typeof rawSector === 'string' ? rawSector : undefined;
+  const rawStatus = obj['companyStatus'] ?? obj['status'];
+  const isActive = rawStatus === 'ACTIVA' || rawStatus === 1 || rawStatus === '1' || rawStatus === true;
+
+  return {
+    id: String(rawId),
+    name: rawName,
+    nif,
+    regime,
+    exercicio,
+    moeda,
+    provincia,
+    sector,
+    status: isActive ? 'ACTIVA' : 'INACTIVA',
+  };
 }
