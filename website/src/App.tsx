@@ -18,18 +18,6 @@ function App() {
   const { isDark, toggleDarkMode } = useDarkMode() // hook global
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      const iframe = document.querySelector('iframe.goog-te-banner-frame') as HTMLIFrameElement
-      if (iframe) {
-        iframe.style.display = 'none'
-        document.body.style.top = '0px'
-        clearInterval(interval)
-      }
-    }, 100)
-    return () => clearInterval(interval)
-  }, [])
-
-  useEffect(() => {
     const timer = setTimeout(() => setIsLoading(false), 3000)
     return () => clearTimeout(timer)
   }, [])

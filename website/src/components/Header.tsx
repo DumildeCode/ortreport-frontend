@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { LogIn, Menu, Moon, Sun, X } from 'lucide-react';
 // @ts-ignore
 import logo from '../assets/images/logo.png';
-import { changeLanguage } from '../utils/googleTranslate';
+import { getSiteLanguage, setSiteLanguage, type SiteLanguage } from '../utils/deeplTranslate';
 import { APP_LOGIN_URL } from '../config/site';
 
 interface HeaderProps {
@@ -10,34 +10,30 @@ interface HeaderProps {
   toggleDarkMode: () => void
 }
 
+interface LanguageOption {
+  readonly code: SiteLanguage;
+  readonly label: string;
+  readonly img: string;
+}
+
+// Same flags as before (PT/AO, EN/GB, FR, ES), now using higher-resolution images.
+const LANGUAGES: readonly LanguageOption[] = [
+  { code: 'pt', label: 'Português', img: 'https://flagcdn.com/w160/ao.png' },
+  { code: 'en', label: 'English', img: 'https://flagcdn.com/w160/gb.png' },
+  { code: 'fr', label: 'Français', img: 'https://flagcdn.com/w160/fr.png' },
+  { code: 'es', label: 'Español', img: 'https://flagcdn.com/w160/es.png' },
+];
+
 export default function Header({ isDark, toggleDarkMode }: HeaderProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [language, setLanguage] = useState('pt');
+  const [language, setLanguage] = useState<SiteLanguage>(() => getSiteLanguage());
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [menuColor, setMenuColor] = useState('blue');
   const [applyShadow, setApplyShadow] = useState(false);
 
-  const languages = [
-    { code: 'pt', img: 'https://flagcdn.com/w40/ao.png' },
-    { code: 'en', img: 'https://flagcdn.com/w40/gb.png' },
-    { code: 'fr', img: 'https://flagcdn.com/w40/fr.png' },
-    { code: 'es', img: 'https://flagcdn.com/w40/es.png' },
-  ];
-
-  useEffect(() => {
-    const savedLang = localStorage.getItem('lang');
-    if (savedLang) {
-      setLanguage(savedLang);
-      changeLanguage(savedLang);
-    } else {
-      setLanguage('pt');
-      changeLanguage('pt');
-    }
-  }, []);
-
-  const handleLangChange = (lang: string) => {
+  const handleLangChange = (lang: SiteLanguage) => {
     setLanguage(lang);
-    changeLanguage(lang);
+    setSiteLanguage(lang);
     setDropdownOpen(false);
     setIsOpen(false);
   };
@@ -91,7 +87,7 @@ export default function Header({ isDark, toggleDarkMode }: HeaderProps) {
     };
   }, []);
 
-  const currentFlag = languages.find(l => l.code === language)?.img;
+  const currentLanguageOption = LANGUAGES.find(l => l.code === language) ?? LANGUAGES[0];
 
   return (
     <header className="fixed top-4 left-0 right-0 z-50 px-4">
@@ -123,15 +119,31 @@ export default function Header({ isDark, toggleDarkMode }: HeaderProps) {
           {/* Idiomas desktop */}
           <div className="relative ml-4 flex items-center">
 
-            <button onClick={() => setDropdownOpen(!dropdownOpen)}>
-              <img src={currentFlag} alt="lang" className="w-7 h-7 rounded-full" />
+            <button
+              type="button"
+              onClick={() => setDropdownOpen(!dropdownOpen)}
+              aria-label="Selecionar idioma"
+              aria-expanded={dropdownOpen}
+            >
+              <img src={currentLanguageOption.img} alt={currentLanguageOption.label} title={currentLanguageOption.label} className="w-7 h-7 rounded-full" />
             </button>
 
             {dropdownOpen && (
-              <div className="absolute top-full w-10 right-0 mt-2 bg-white dark:bg-gray-800 shadow-lg rounded-xl p-2 flex flex-col gap-2">
-                {languages.map(lang => (
-                  <button key={lang.code} onClick={() => handleLangChange(lang.code)}>
-                    <img src={lang.img} className="w-7 h-7 rounded-full hover:scale-110 transition" />
+              <div className="absolute top-full w-10 right-0 mt-2 bg-white dark:bg-gray-800 shadow-lg rounded-xl p-2 flex flex-col gap-2 z-50">
+                {LANGUAGES.map(lang => (
+                  <button
+                    key={lang.code}
+                    type="button"
+                    onClick={() => handleLangChange(lang.code)}
+                    aria-label={lang.label}
+                    aria-current={language === lang.code ? 'true' : undefined}
+                  >
+                    <img
+                      src={lang.img}
+                      alt={lang.label}
+                      title={lang.label}
+                      className={`w-7 h-7 rounded-full hover:scale-110 transition ${language === lang.code ? 'ring-2 ring-blue-500' : ''}`}
+                    />
                   </button>
                 ))}
               </div>
@@ -174,15 +186,31 @@ export default function Header({ isDark, toggleDarkMode }: HeaderProps) {
 
             {/* Idiomas mobile */}
             <div className="relative">
-              <button onClick={() => setDropdownOpen(!dropdownOpen)}>
-                <img src={currentFlag} alt="lang" className="w-8 h-8 rounded-full" />
+              <button
+                type="button"
+                onClick={() => setDropdownOpen(!dropdownOpen)}
+                aria-label="Selecionar idioma"
+                aria-expanded={dropdownOpen}
+              >
+                <img src={currentLanguageOption.img} alt={currentLanguageOption.label} title={currentLanguageOption.label} className="w-8 h-8 rounded-full" />
               </button>
 
               {dropdownOpen && (
                 <div className="absolute top-full w-10 right-0 mt-2 bg-white dark:bg-gray-800 shadow-lg rounded-xl p-2 flex flex-col gap-2 z-50">
-                  {languages.map(lang => (
-                    <button key={lang.code} onClick={() => handleLangChange(lang.code)}>
-                      <img src={lang.img} className="w-7 h-7 rounded-full hover:scale-110 transition" />
+                  {LANGUAGES.map(lang => (
+                    <button
+                      key={lang.code}
+                      type="button"
+                      onClick={() => handleLangChange(lang.code)}
+                      aria-label={lang.label}
+                      aria-current={language === lang.code ? 'true' : undefined}
+                    >
+                      <img
+                        src={lang.img}
+                        alt={lang.label}
+                        title={lang.label}
+                        className={`w-7 h-7 rounded-full hover:scale-110 transition ${language === lang.code ? 'ring-2 ring-blue-500' : ''}`}
+                      />
                     </button>
                   ))}
                 </div>
@@ -191,6 +219,7 @@ export default function Header({ isDark, toggleDarkMode }: HeaderProps) {
 
             {/* Darkmode mobile — MESMO TAMANHO DAS BANDEIRAS */}
             <button
+              type="button"
               onClick={toggleDarkMode}
               className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700"
             >
@@ -201,7 +230,7 @@ export default function Header({ isDark, toggleDarkMode }: HeaderProps) {
             </button>
 
             {/* Hamburger */}
-            <button onClick={toggleMenu}>
+            <button type="button" onClick={toggleMenu}>
               {isOpen
                 ? <X size={28} className={menuColor === 'white' ? 'text-white' : 'text-blue-700'} />
                 : <Menu size={28} className={menuColor === 'white' ? 'text-white' : 'text-blue-700'} />}
