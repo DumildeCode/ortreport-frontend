@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react';
 import { LogIn, Menu, Moon, Sun, X } from 'lucide-react';
 import logo from '../assets/images/logo.webp';
+import flagPt from '../assets/flags/ao.png';
+import flagEn from '../assets/flags/gb.png';
+import flagFr from '../assets/flags/fr.png';
+import flagEs from '../assets/flags/es.png';
 import { getSiteLanguage, setSiteLanguage, type SiteLanguage } from '../utils/deeplTranslate';
 import { APP_LOGIN_URL } from '../config/site';
 
@@ -15,12 +19,12 @@ interface LanguageOption {
   readonly img: string;
 }
 
-// Same flags as before (PT/AO, EN/GB, FR, ES), now using higher-resolution images.
+// Same high-resolution flags as before (PT/AO, EN/GB, FR, ES), self-hosted for instant loading.
 const LANGUAGES: readonly LanguageOption[] = [
-  { code: 'pt', label: 'Português', img: 'https://flagcdn.com/w160/ao.png' },
-  { code: 'en', label: 'English', img: 'https://flagcdn.com/w160/gb.png' },
-  { code: 'fr', label: 'Français', img: 'https://flagcdn.com/w160/fr.png' },
-  { code: 'es', label: 'Español', img: 'https://flagcdn.com/w160/es.png' },
+  { code: 'pt', label: 'Português', img: flagPt },
+  { code: 'en', label: 'English', img: flagEn },
+  { code: 'fr', label: 'Français', img: flagFr },
+  { code: 'es', label: 'Español', img: flagEs },
 ];
 
 export default function Header({ isDark, toggleDarkMode }: HeaderProps) {
