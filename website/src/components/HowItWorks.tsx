@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react';
+import { revealAttrs } from '../utils/reveal';
 
 import step1 from '../assets/images/step1.webp';
 import step2 from '../assets/images/step2.webp';
@@ -9,7 +10,7 @@ export default function HowItWorks() {
     <section id="como-funciona" className="py-16 sm:py-24 bg-white dark:bg-gray-950 transition-colors overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
-        <div className="max-w-5xl ml-3 md:ml-28">
+        <div className="max-w-5xl ml-3 md:ml-28" {...revealAttrs('left-50', 0, 600)}>
           <h2 className="text-gray-800 dark:text-gray-100 font-medium leading-tight" style={{ fontSize: '20px' }}>
             Como funciona
           </h2>
@@ -24,9 +25,9 @@ export default function HowItWorks() {
           {/* PASSO 1 */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12 items-start justify-center">
             <div className="flex justify-center md:justify-end ml-0 md:ml-12">
-              <div className="relative w-full max-w-[410px] aspect-[410/310]">
+              <div className="relative w-full max-w-[410px] aspect-[410/310]" {...revealAttrs('card', 0, 700)}>
                 {/* Fundo azul */}
-                <div className="absolute w-[calc(100%+6px)] h-[calc(100%+6px)] bg-blue-600 rounded-3xl -right-[3px] -top-[3px] z-0" />
+                <div className="absolute w-[calc(100%+6px)] h-[calc(100%+6px)] bg-blue-600 rounded-3xl -right-[3px] -top-[3px] z-0" {...revealAttrs('blue-bg', 200, 800)} />
 
                 {/* Card branco */}
                 <div className="relative z-10 w-full h-full rounded-3xl overflow-hidden shadow-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 transition-all duration-500 hover:shadow-3xl hover:-translate-y-3 hover:scale-[1.02]">
@@ -45,7 +46,7 @@ export default function HowItWorks() {
               </div>
             </div>
 
-            <div className="pr-0 md:pr-16">
+            <div className="pr-0 md:pr-16" {...revealAttrs('right-50', 400, 600)}>
               <h3 className="text-gray-800 dark:text-gray-100 font-medium mb-6" style={{ fontSize: '16px' }}>
                 Crie sua conta e configure sua empresa
               </h3>
@@ -74,7 +75,7 @@ export default function HowItWorks() {
 
           {/* PASSO 2 */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12 items-start justify-center">
-            <div className="ml-0 md:ml-12">
+            <div className="ml-0 md:ml-12" {...revealAttrs('left-50', 400, 600)}>
               <h3 className="text-gray-800 dark:text-gray-100 font-medium mb-6" style={{ fontSize: '16px' }}>
                 Lançamento e integração automática
               </h3>
@@ -101,8 +102,8 @@ export default function HowItWorks() {
             </div>
 
             <div className="flex justify-center md:justify-start mr-0 md:mr-16">
-              <div className="relative w-full max-w-[410px] aspect-[410/310]">
-                <div className="absolute w-[calc(100%+6px)] h-[calc(100%+6px)] bg-blue-600 rounded-3xl -right-[3px] -top-[3px] z-0" />
+              <div className="relative w-full max-w-[410px] aspect-[410/310]" {...revealAttrs('card', 200, 700)}>
+                <div className="absolute w-[calc(100%+6px)] h-[calc(100%+6px)] bg-blue-600 rounded-3xl -right-[3px] -top-[3px] z-0" {...revealAttrs('blue-bg', 200, 800)} />
                 <div className="relative z-10 w-full h-full rounded-3xl overflow-hidden shadow-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 transition-all duration-500 hover:shadow-3xl hover:-translate-y-3 hover:scale-[1.02]">
                   <div className="w-full h-full flex items-center justify-center p-6">
                     <img
@@ -123,8 +124,8 @@ export default function HowItWorks() {
           {/* PASSO 3 */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12 items-start justify-center">
             <div className="flex justify-center md:justify-end ml-0 md:ml-12">
-              <div className="relative w-full max-w-[410px] aspect-[410/310]">
-                <div className="absolute w-[calc(100%+6px)] h-[calc(100%+6px)] bg-blue-600 rounded-3xl -right-[3px] -top-[3px] z-0" />
+              <div className="relative w-full max-w-[410px] aspect-[410/310]" {...revealAttrs('card', 400, 700)}>
+                <div className="absolute w-[calc(100%+6px)] h-[calc(100%+6px)] bg-blue-600 rounded-3xl -right-[3px] -top-[3px] z-0" {...revealAttrs('blue-bg', 200, 800)} />
                 <div className="relative z-10 w-full h-full rounded-3xl overflow-hidden shadow-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 transition-all duration-500 hover:shadow-3xl hover:-translate-y-3 hover:scale-[1.02]">
                   <div className="w-full h-full flex items-center justify-center p-6">
                     <img
@@ -141,7 +142,7 @@ export default function HowItWorks() {
               </div>
             </div>
 
-            <div className="pr-0 md:pr-16">
+            <div className="pr-0 md:pr-16" {...revealAttrs('right-50', 600, 600)}>
               <h3 className="text-gray-800 dark:text-gray-100 font-medium mb-6" style={{ fontSize: '16px' }}>
                 Conte com suporte e evolução contínua
               </h3>

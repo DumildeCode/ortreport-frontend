@@ -55,14 +55,14 @@ export default function Hero() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 text-center">
         <p
-          className="text-blue-100 dark:text-gray-300 font-medium mb-4 text-xs sm:text-sm opacity-80"
+          className="hero-enter-p text-blue-100 dark:text-gray-300 font-medium mb-4 text-xs sm:text-sm opacity-80"
           style={{ fontFamily: 'Inter, sans-serif', fontWeight: 500 }}
         >
           Transforme a Gestão Contábil da Sua Empresa com Simplicidade e Segurança
         </p>
 
         <h1
-          className="text-white dark:text-gray-100 leading-snug sm:leading-tight max-w-5xl mx-auto text-xl sm:text-2xl md:text-[25px]"
+          className="hero-enter-h1 text-white dark:text-gray-100 leading-snug sm:leading-tight max-w-5xl mx-auto text-xl sm:text-2xl md:text-[25px]"
           style={{ fontFamily: 'Inter, sans-serif', fontWeight: 500 }}
         >
           Nosso sistema contabilístico ajuda empresas de todos os tamanhos a organizar finanças, emitir relatórios e tomar decisões estratégicas com confiança.
@@ -72,7 +72,7 @@ export default function Hero() {
           href={APP_LOGIN_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 mt-6 sm:mt-8 bg-white dark:bg-gray-800 text-black dark:text-white font-bold px-7 sm:px-10 py-3.5 sm:py-4 rounded-lg shadow-xl hover:shadow-blue-500/50 hover:scale-105 transition-all text-xs sm:text-sm"
+          className="hero-enter-cta inline-flex items-center gap-2 mt-6 sm:mt-8 bg-white dark:bg-gray-800 text-black dark:text-white font-bold px-7 sm:px-10 py-3.5 sm:py-4 rounded-lg shadow-xl hover:shadow-blue-500/50 hover:scale-105 transition-all text-xs sm:text-sm"
           style={{ fontFamily: 'Inter, sans-serif', fontWeight: 500 }}
         >
           Experimente gratuitamente
@@ -80,7 +80,7 @@ export default function Hero() {
         </a>
 
         <div className="relative mt-10 sm:mt-16">
-          <div className="flex justify-center">
+          <div className="hero-enter-dashboard flex justify-center">
             <img
               src={dashboard}
               srcSet={`${dashboard640} 640w, ${dashboard960} 960w, ${dashboard} 1306w`}

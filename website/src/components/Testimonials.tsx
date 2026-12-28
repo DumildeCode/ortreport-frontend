@@ -1,6 +1,7 @@
 import { Star } from 'lucide-react';
 import QuoteTop from '../assets/images/quote-top.png';
 import QuoteBottom from '../assets/images/quote-bottom.png';
+import { revealAttrs } from '../utils/reveal';
 
 interface Testimonial {
   readonly quote: string;
@@ -29,11 +30,13 @@ export default function Testimonials() {
           <h2
             className="text-gray-800 dark:text-gray-100 font-medium"
             style={{ fontSize: '20px' }}
+            {...revealAttrs('up-20', 0, 600)}
           >
             Testemunhos
           </h2>
           <p
             className="text-gray-600 dark:text-gray-300 mt-3 max-w-2xl mx-auto text-xs leading-relaxed"
+            {...revealAttrs('up-10', 200, 600)}
           >
             Empresas de diferentes sectores já transformaram sua rotina contábil com a nossa sistema.<br className="hidden sm:block" />
             Veja o que alguns dos nossos clientes têm a dizer.
@@ -43,14 +46,14 @@ export default function Testimonials() {
         {/* Primeiro bloco – 3 cards */}
         <div className="grid gap-5 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 mb-5 sm:mb-3">
           {testimonials.slice(0, 3).map((t, i) => (
-            <TestimonialCard key={i} {...t} />
+            <TestimonialCard key={i} {...t} index={i} />
           ))}
         </div>
 
         {/* Segundo bloco – 3 cards */}
         <div className="grid gap-5 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {testimonials.slice(3).map((t, i) => (
-            <TestimonialCard key={i + 3} {...t} />
+            <TestimonialCard key={i + 3} {...t} index={i + 3} />
           ))}
         </div>
       </div>
@@ -65,7 +68,8 @@ function TestimonialCard({
   company,
   rating,
   highlighted,
-}: Testimonial) {
+  index,
+}: Testimonial & { readonly index: number }) {
   return (
     <div
       className={`relative rounded-2xl p-6 sm:p-8 lg:p-10 border transition-all duration-300 cursor-pointer hover:scale-105 hover:-translate-y-2 hover:shadow-[0px_25px_45px_rgba(0,0,0,0.15)] ${
@@ -74,6 +78,7 @@ function TestimonialCard({
           : 'bg-white dark:bg-gray-800 border-gray-100 dark:border-gray-700'
       }`}
       style={{ minHeight: '280px' }}
+      {...revealAttrs('up-50', index * 100, 700)}
     >
       {/* Se destacado, aplica leve flutuação */}
       {highlighted && (

@@ -1,6 +1,7 @@
 import { ArrowRight, Check, Flame } from 'lucide-react';
 import { useState } from 'react';
 import { APP_LOGIN_URL } from '../config/site';
+import { revealAttrs } from '../utils/reveal';
 
 export default function Pricing() {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -75,6 +76,7 @@ export default function Pricing() {
           <h2
             className="text-gray-800 dark:text-gray-100 font-medium leading-tight inline-block"
             style={{ fontSize: '20px' }}
+            {...revealAttrs('down-20', 0, 700)}
           >
             Preços
           </h2>
@@ -82,6 +84,7 @@ export default function Pricing() {
           <p
             className="text-gray-600 dark:text-gray-300 leading-relaxed mt-3 max-w-2xl mx-auto"
             style={{ fontSize: '15px' }}
+            {...revealAttrs('up-10', 200, 700)}
           >
             <span className="block" style={{ fontSize: '10px' }}>Planos flexíveis e escaláveis para empresas de todos os tamanhos. Sem surpresas<br className="hidden sm:block" />
             e com total transparência.</span>
@@ -106,7 +109,7 @@ export default function Pricing() {
             >
               {plans.map((plan, index) => (
                 <div key={index} className="flex-shrink-0 w-full px-2">
-                  <div className={cardClassName}>
+                  <div className={cardClassName} {...revealAttrs('up-50', index * 100, 700)}>
                     <div className="p-6 sm:p-8">
                       <div className="flex items-center justify-between mb-4">
                         <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100" style={{ fontSize: '16px' }}>{plan.title}</h3>
@@ -162,7 +165,7 @@ export default function Pricing() {
         {/* GRID DESKTOP */}
         <div className="hidden lg:grid lg:grid-cols-3 gap-6 xl:gap-8 max-w-5xl mx-auto">
           {plans.map((plan, index) => (
-            <div key={index} className={cardClassName}>
+            <div key={index} className={cardClassName} {...revealAttrs('up-50', index * 100, 700)}>
               <div className="p-6 sm:p-8">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100" style={{ fontSize: '16px' }}>{plan.title}</h3>

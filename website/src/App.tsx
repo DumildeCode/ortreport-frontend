@@ -9,12 +9,14 @@ import FAQ from './components/FAQ'
 import FinalCTA from './components/FinalCTA'
 import Footer from './components/Footer'
 import { useDarkMode } from './hooks/useDarkMode'
+import { useRevealOnScroll } from './hooks/useRevealOnScroll'
 
 function App() {
   const { isDark, toggleDarkMode } = useDarkMode() // hook global
+  useRevealOnScroll()
 
   return (
-    <div className="min-h-screen bg-white dark:bg-gray-950">
+    <div className="min-h-screen bg-white dark:bg-gray-950 page-enter">
       <Header isDark={isDark} toggleDarkMode={toggleDarkMode} />
       <Hero />
       <Features />

@@ -8,6 +8,7 @@ import icon2 from '../assets/images/icon2.png'
 import icon3 from '../assets/images/icon3.png'
 import icon4 from '../assets/images/icon4.png'
 import SnakeBackground from "./SnakeBackground";
+import { revealAttrs } from '../utils/reveal';
 
 export default function Features() {
   return (
@@ -16,11 +17,11 @@ export default function Features() {
       <SnakeBackground />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center">
 
-        <h2 className="text-gray-800 dark:text-gray-100 font-medium leading-tight text-base sm:text-[20px]">
+        <h2 className="text-gray-800 dark:text-gray-100 font-medium leading-tight text-base sm:text-[20px]" {...revealAttrs('up-20', 0, 600)}>
           Funcionalidades que tornam a contabilidade mais fácil
         </h2>
 
-        <p className="text-gray-600 dark:text-gray-300 mt-4 max-w-3xl mx-auto text-[11px] sm:text-[10px]">
+        <p className="text-gray-600 dark:text-gray-300 mt-4 max-w-3xl mx-auto text-[11px] sm:text-[10px]" {...revealAttrs('up-20', 100, 600)}>
           Nosso sistema foi desenvolvido para simplificar todas as tarefas contábeis e financeiras da sua empresa, economizando tempo e reduzindo erros.
         </p>
 
@@ -35,6 +36,7 @@ export default function Features() {
             loading="lazy"
             decoding="async"
             className="hidden md:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 md:w-32 z-20 pointer-events-none"
+            {...revealAttrs('fade', 200, 800)}
           />
 
           {/* SVG Linhas */}
@@ -49,7 +51,7 @@ export default function Features() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-12 sm:gap-16 md:gap-20 justify-items-center relative z-30">
 
             {/* Card 1 */}
-            <div className="flex justify-center w-full">
+            <div className="flex justify-center w-full" {...revealAttrs('up-40', 0, 600)}>
               <div className="relative w-full max-w-[300px] h-[270px]">
                 <div className="absolute w-full max-w-[320px] h-[260px] bg-blue-600 rounded-xl -right-[8px] sm:-right-[15px] top-[25px] z-0"></div>
 
@@ -75,7 +77,7 @@ export default function Features() {
             </div>
 
             {/* Card 2 */}
-            <div className="flex justify-center w-full">
+            <div className="flex justify-center w-full" {...revealAttrs('up-40', 100, 600)}>
               <div className="w-full max-w-[320px] h-[270px] text-center rounded-xl overflow-hidden
                 shadow-xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800
                 transition-all duration-300 ease-out
@@ -97,7 +99,7 @@ export default function Features() {
             </div>
 
             {/* Card 3 */}
-            <div className="flex justify-center w-full">
+            <div className="flex justify-center w-full" {...revealAttrs('up-40', 200, 600)}>
               <div className="w-full max-w-[320px] h-[270px] text-center rounded-xl overflow-hidden
                 shadow-xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800
                 transition-all duration-300 ease-out
@@ -119,7 +121,7 @@ export default function Features() {
             </div>
 
             {/* Card 4 */}
-            <div className="flex justify-center w-full">
+            <div className="flex justify-center w-full" {...revealAttrs('up-40', 300, 600)}>
               <div className="w-full max-w-[320px] h-[270px] text-center rounded-xl overflow-hidden
                 shadow-xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800
                 transition-all duration-300 ease-out

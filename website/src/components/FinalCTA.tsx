@@ -5,6 +5,7 @@ import dashboardPreview640 from '../assets/images/dashboard-preview-640.webp';
 import dashboardPreview960 from '../assets/images/dashboard-preview-960.webp';
 import { APP_LOGIN_URL } from '../config/site';
 import { useCheckerboardAnimation } from '../hooks/useCheckerboardAnimation';
+import { revealAttrs } from '../utils/reveal';
 
 const CHECKER_COLUMNS = 6;
 const CHECKER_CELL_COUNT = 36;
@@ -75,6 +76,7 @@ export default function FinalCTA() {
         <h2
           className="text-white dark:text-gray-100 font-medium mb-2"
           style={{ fontSize: '20px' }}
+          {...revealAttrs('up-30', 0, 800)}
         >
           Pronto para simplificar sua contabilidade?
         </h2>
@@ -82,12 +84,13 @@ export default function FinalCTA() {
         <p
           className="text-blue-100 dark:text-gray-300 max-w-2xl mx-auto mb-8 sm:mb-12 text-base leading-relaxed"
           style={{ fontSize: '10px' }}
+          {...revealAttrs('up-20', 200, 800)}
         >
           Teste gratuitamente e descubra como a automação pode<br className="hidden sm:block" />
           transformar a gestão da sua empresa.
         </p>
 
-        <div className="mb-12 sm:mb-20">
+        <div className="mb-12 sm:mb-20" {...revealAttrs('scale-90', 400, 800)}>
           <a
             href={APP_LOGIN_URL}
             target="_blank"
@@ -122,7 +125,7 @@ export default function FinalCTA() {
           </a>
         </div>
 
-        <div className="relative z-10 max-w-5xl mx-auto">
+        <div className="relative z-10 max-w-5xl mx-auto" {...revealAttrs('up-60', 600, 1200)}>
           <img
             src={dashboardPreview}
             srcSet={`${dashboardPreview640} 640w, ${dashboardPreview960} 960w, ${dashboardPreview} 1382w`}
