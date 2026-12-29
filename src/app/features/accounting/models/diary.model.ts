@@ -12,10 +12,11 @@ export interface Diary {
 
 export interface DiaryAccount {
   readonly id: number;
+  readonly status?: number;
+  readonly createdAt?: string | null;
+  readonly updatedAt?: string | null;
   readonly idDiary: number;
   readonly idAccount: number;
-  readonly accountCode: string;
-  readonly accountName: string;
 }
 
 export interface CreateDiaryRequest {

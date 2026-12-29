@@ -1,7 +1,9 @@
 ﻿import { Component, OnInit, computed, inject, signal, effect, OnDestroy } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
+import { firstValueFrom } from 'rxjs';
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
 import { AccountingContextBarComponent } from '../../components/accounting-context-bar/accounting-context-bar.component';
 import { BalanceCardComponent } from '../../components/balance-card/balance-card.component';
@@ -14,9 +16,13 @@ import { LaunchTypesApiService } from '../../services/launch-types-api.service';
 import { AccountsApiService } from '../../services/accounts-api.service';
 import { AccountingIaService } from '../../services/accounting-ia.service';
 import { CurrenciesApiService } from '../../services/currencies-api.service';
+import { JobsApiService, AccountingJob } from '../../services/jobs-api.service';
 import type { Currency } from '../../models/currency.model';
+import type { CreateReleaseRequest, Release } from '../../models/release.model';
 import { CompanyContextService } from '../../../../core/services/company-context.service';
 import { PermissionService } from '../../../../core/services/permission.service';
+import { NotificationService } from '../../../../core/services/notification.service';
+import { parseApiError } from '../../../../core/errors/api-error.mapper';
 import type { Exercise } from '../../models/exercise.model';
 import type { BackendAccount } from '../../models/account-backend.model';
 import type { Diary } from '../../models/diary.model';
@@ -84,6 +90,14 @@ type AiLineState =
     </div>
 
     <app-accounting-context-bar [exercise]="activeExercise()" [companyName]="companyName()" />
+
+    @if (errorMessage()) {
+      <div class="alert-item" style="border-color:var(--red); background:var(--red-soft)">
+        <div class="ai-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div><h4>Não foi possível guardar o lançamento</h4><p>{{ errorMessage()! }}</p></div>
+        <button class="btn sm" type="button" (click)="errorMessage.set(null)">Fechar</button>
+      </div>
+    }
 
     <div class="editor-layout">
       <!-- LEFT: FORM -->
@@ -250,6 +264,10 @@ export class ReleaseEditorPage implements OnInit, OnDestroy {
   private readonly perms = inject(PermissionService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly jobsApi = inject(JobsApiService);
+  private readonly notify = inject(NotificationService);
+
+  errorMessage = signal<string | null>(null);
 
   headerGroup = new FormGroup<HeaderForm>({
     date: new FormControl<string>(new Date().toISOString().slice(0,10), { nonNullable: true, validators: [Validators.required] }),
@@ -262,6 +280,9 @@ export class ReleaseEditorPage implements OnInit, OnDestroy {
   });
 
   linesArray = new FormArray<FormGroup<LineForm>>([]);
+  private readonly headerValue = toSignal(this.headerGroup.valueChanges, { initialValue: this.headerGroup.getRawValue() });
+  private readonly headerStatus = toSignal(this.headerGroup.statusChanges, { initialValue: this.headerGroup.status });
+  private readonly linesValue = toSignal(this.linesArray.valueChanges, { initialValue: this.linesArray.getRawValue() });
   aiStates = signal<readonly AiLineState[]>([]);
   aiOnline = signal<boolean>(true);
   selectedLineIndex = signal<number | null>(null);
@@ -281,28 +302,39 @@ export class ReleaseEditorPage implements OnInit, OnDestroy {
 
   activeExercise = computed<Exercise | null>(() => this.exercises().find(e => e.selected === 1) ?? this.exercises()[0] ?? null);
   activeExerciseForForm = computed<Exercise | null>(() => {
-    const id = this.headerGroup.controls.exerciseId.value;
+    const id = this.headerValue().exerciseId;
     return this.exercises().find(e => e.id === id) ?? this.activeExercise();
   });
   companyName = computed<string | null>(() => this.companyCtx.activeCompany()?.name ?? null);
 
   totals = computed<{ readonly debit: number; readonly credit: number; readonly difference: number; readonly balanced: boolean }>(() => {
-    let debit = 0, credit = 0;
-    for (const g of this.linesArray.controls) {
-      debit += Number(g.controls.debit.value ?? 0);
-      credit += Number(g.controls.credit.value ?? 0);
+    let debit = 0;
+    let credit = 0;
+    const lines = this.linesValue();
+    for (const g of lines) {
+      debit += Number(g.debit ?? 0);
+      credit += Number(g.credit ?? 0);
     }
     const diff = Math.round((debit - credit) * 100) / 100;
-    return { debit, credit, difference: diff, balanced: this.linesArray.length >= 2 && diff === 0 };
+    return { debit, credit, difference: diff, balanced: lines.length >= 2 && diff === 0 };
   });
 
   balance = computed(() => {
     const t = this.totals();
-    return { balanced: t.balanced, totalDebit: t.debit, totalCredit: t.credit, difference: t.difference, lineCount: this.linesArray.length };
+    return { balanced: t.balanced, totalDebit: t.debit, totalCredit: t.credit, difference: t.difference, lineCount: this.linesValue().length };
   });
 
-  canSave = computed<boolean>(() => this.headerGroup.valid && !this.isSystem(this.headerGroup.controls.launchTypeId.value ?? -1));
-  canConfirm = computed<boolean>(() => this.canSave() && this.totals().balanced && this.linesArray.length >= 2);
+  canSave = computed<boolean>(() => this.headerStatus() === 'VALID' && !this.isSystem(this.headerValue().launchTypeId ?? -1));
+
+  canConfirm = computed<boolean>(() => {
+    if (!this.canSave()) return false;
+    const validLines = this.linesValue().filter((g) => {
+      const d = Number(g.debit ?? 0);
+      const c = Number(g.credit ?? 0);
+      return g.accountId !== null && ((d > 0 && c === 0) || (c > 0 && d === 0));
+    }).length;
+    return validLines >= 2 && this.totals().balanced;
+  });
 
   constructor() {
     // Live IA: observa mudanças em cada linha com debounce
@@ -502,44 +534,128 @@ export class ReleaseEditorPage implements OnInit, OnDestroy {
   }
 
   saveDraft(): void {
-    if (!this.canSave()) return;
-    this.saving.set(true);
-    const payload = {
-      documentDate: this.headerGroup.controls.date.value!,
-      idExercicie: this.headerGroup.controls.exerciseId.value!,
-      idDiary: this.headerGroup.controls.diaryId.value!,
-      idLaunchType: this.headerGroup.controls.launchTypeId.value!,
-      idDocumentsType: this.headerGroup.controls.documentTypeId.value!,
+    void this.persist(false);
+  }
+
+
+  confirm(): void {
+    if (!this.canConfirm()) return;
+    void this.persist(true);
+  }
+
+  private async persist(confirmAfter: boolean): Promise<void> {
+    if (!this.canSave() || this.saving() || this.confirming()) return;
+    this.errorMessage.set(null);
+    if (confirmAfter) this.confirming.set(true);
+    else this.saving.set(true);
+
+    const payload: CreateReleaseRequest = {
+      documentDate: this.headerGroup.controls.date.value,
+      idExercicie: this.headerGroup.controls.exerciseId.value as number,
+      idDiary: this.headerGroup.controls.diaryId.value as number,
+      idLaunchType: this.headerGroup.controls.launchTypeId.value as number,
+      idDocumentsType: this.headerGroup.controls.documentTypeId.value as number,
       documentNumber: this.headerGroup.controls.documentNumber.value || undefined,
       description: this.headerGroup.controls.description.value || undefined,
     };
-    this.releasesApi.create(payload).subscribe({
-      next: async created => {
-        // salva linhas sequencialmente
-        for (let i = 0; i < this.linesArray.length; i++) {
-          const g = this.linesArray.at(i);
-          if (!g.controls.accountId.value) continue;
-          await new Promise<void>(resolve => {
-            this.releasesApi.createLine(created.id, {
-              idRelease: created.id,
-              idAccount: g.controls.accountId.value!,
-              description: g.controls.description.value || undefined,
-              debit: g.controls.debit.value ?? undefined,
-              credit: g.controls.credit.value ?? undefined,
-              coin: g.controls.coin.value || 'AOA',
-              exchangeRate: g.controls.exchangeRate.value ?? undefined,
-            }).subscribe({ next: () => resolve(), error: () => resolve() });
-          });
+
+    let created: Release;
+    try {
+      created = await firstValueFrom(this.releasesApi.create(payload));
+    } catch (err) {
+      this.setError(err, 'Erro ao criar o lançamento.');
+      this.saving.set(false);
+      this.confirming.set(false);
+      return;
+    }
+
+    // Guardar linhas sequencialmente com tratamento de erro real
+    try {
+      for (let i = 0; i < this.linesArray.length; i++) {
+        const g = this.linesArray.at(i);
+        const accountId = g.controls.accountId.value;
+        const debit = Number(g.controls.debit.value ?? 0);
+        const credit = Number(g.controls.credit.value ?? 0);
+        if (!accountId) {
+          if (debit > 0 || credit > 0) throw new Error(`Linha ${i + 1}: seleccione a conta.`);
+          continue;
         }
-        this.saving.set(false);
-        void this.router.navigateByUrl('/accounting/movimentos');
-      },
-      error: () => this.saving.set(false),
-    });
+        if (debit <= 0 && credit <= 0) continue;
+        if (debit > 0 && credit > 0) throw new Error(`Linha ${i + 1}: débito e crédito não podem ser ambos > 0.`);
+        const account = this.accounts().find((a) => a.id === accountId);
+        if (account && account.code.replace(/[.\-]/g, '').length < 3) {
+          throw new Error(`Linha ${i + 1}: a conta ${account.code} é de nível superior. Utilize uma conta de movimento (ex.: ${account.code}.1).`);
+        }
+        await firstValueFrom(this.releasesApi.createLine(created.id, {
+          idRelease: created.id,
+          idAccount: accountId,
+          description: g.controls.description.value || undefined,
+          debit: debit > 0 ? debit : undefined,
+          credit: credit > 0 ? credit : undefined,
+          coin: g.controls.coin.value || 'AOA',
+          exchangeRate: g.controls.exchangeRate.value ?? undefined,
+        }));
+      }
+    } catch (err) {
+      this.setError(err, 'O rascunho foi criado mas uma linha não foi guardada.');
+      this.saving.set(false);
+      this.confirming.set(false);
+      this.notify.show('error', 'Erro nas linhas', this.errorMessage() ?? 'O movimento ficou como rascunho; corrija as linhas nos Movimentos.', 8000);
+      void this.router.navigate(['/accounting/movimentos'], { queryParams: { id: created.id } });
+      return;
+    }
+
+    if (!confirmAfter) {
+      this.saving.set(false);
+      this.notify.show('success', 'Rascunho guardado', `Movimento ${created.number} criado como rascunho.`);
+      void this.router.navigate(['/accounting/movimentos'], { queryParams: { id: created.id } });
+      return;
+    }
+
+    try {
+      const accepted = await firstValueFrom(this.releasesApi.confirm(created.id));
+      const job = await this.waitJob(accepted.jobId);
+      this.confirming.set(false);
+      const status = (job?.status ?? '').toUpperCase();
+      if (status === 'COMPLETED') {
+        this.notify.show('success', 'Lançamento confirmado', `Movimento ${created.number} confirmado com sucesso.`);
+      } else {
+        this.notify.show('error', 'Confirmação não concluída', job?.error ?? 'A confirmação não foi concluída. O movimento ficou como rascunho.');
+      }
+      void this.router.navigate(['/accounting/movimentos'], { queryParams: { id: created.id } });
+    } catch (err) {
+      this.setError(err, 'Erro ao confirmar o lançamento.');
+      this.confirming.set(false);
+      this.notify.show('error', 'Confirmação falhou', 'O movimento ficou como rascunho. Pode confirmar novamente nos Movimentos.');
+      void this.router.navigate(['/accounting/movimentos'], { queryParams: { id: created.id } });
+    }
   }
 
-  confirm(): void {
-    // confirma após salvar (fluxo humano)
-    this.saveDraft();
+  private async waitJob(jobId: string): Promise<AccountingJob | null> {
+    const max = 25;
+    for (let i = 0; i < max; i++) {
+      await new Promise<void>((resolve) => setTimeout(resolve, 1200));
+      try {
+        const job = await firstValueFrom(this.jobsApi.getJob(jobId));
+        const s = (job.status ?? '').toUpperCase();
+        if (s === 'COMPLETED' || s === 'FAILED') return job;
+      } catch {
+        // retry até ao limite
+      }
+    }
+    return null;
+  }
+
+  private setError(err: unknown, fallback: string): void {
+    const parsed = parseApiError(err);
+    if (parsed.message) {
+      this.errorMessage.set(parsed.message);
+      return;
+    }
+    if (err instanceof Error && err.message) {
+      this.errorMessage.set(err.message);
+      return;
+    }
+    this.errorMessage.set(fallback);
   }
 }

@@ -46,6 +46,7 @@ export class ChartOfAccountsApiService {
 
   select(id: number): Observable<ChartOfAccounts> {
     if (USE_MOCKS) return mockSelectChart(id);
-    return this.http.post<ChartOfAccounts>(`${this.base}/${id}/select`, {});
+    // O backend não expõe /select; a selecção persiste-se via PUT com selected=1.
+    return this.http.put<ChartOfAccounts>(`${this.base}/${id}`, { selected: 1 });
   }
 }

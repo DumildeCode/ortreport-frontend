@@ -71,7 +71,17 @@ export class CurrenciesApiService {
     if (USE_MOCKS) return mockListCurrencies();
     return this.http.get<readonly ExchangeRateResponse[]>(this.base).pipe(
       map((rates) => {
-        const mapped = rates.map(mapExchangeRateToCurrency).filter((c): c is Currency => c !== null);
+        // Manter apenas a taxa mais recente por moeda (evita duplicados por data).
+        const latestByCode = new Map<string, Currency>();
+        for (const rate of rates) {
+          const mapped = mapExchangeRateToCurrency(rate);
+          if (!mapped) continue;
+          const current = latestByCode.get(mapped.code);
+          if (!current || String(mapped.updatedAt ?? '') >= String(current.updatedAt ?? '')) {
+            latestByCode.set(mapped.code, mapped);
+          }
+        }
+        const mapped = [...latestByCode.values()];
         // Garantir moeda base AOA sempre presente (sintetizada, taxa 1)
         const hasAOA = mapped.some((c) => c.code === 'AOA');
         const baseMeta = CURRENCY_METADATA['AOA'];

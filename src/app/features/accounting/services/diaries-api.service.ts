@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable, map, of, throwError } from 'rxjs';
 import { delay } from 'rxjs/operators';
 import { ApiConfigService } from '../../../core/services/api-config.service';
 import type { CreateDiaryRequest, Diary, DiaryAccount, UpdateDiaryRequest } from '../models/diary.model';
@@ -14,11 +14,17 @@ import {
   mockUpdateDiary,
 } from '../mocks/mock-accounting.service';
 
+export interface CreateDiaryAccountRequest {
+  readonly idDiary: number;
+  readonly idAccount: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class DiariesApiService {
   private readonly http = inject(HttpClient);
   private readonly config = inject(ApiConfigService);
   private get base(): string { return `${this.config.baseUrl}/diaries`; }
+  private get diaryAccountsBase(): string { return `${this.config.baseUrl}/diary-accounts`; }
 
   list(): Observable<readonly Diary[]> {
     if (USE_MOCKS) return mockListDiaries();
@@ -45,9 +51,21 @@ export class DiariesApiService {
     return this.http.delete(`${this.base}/${id}`);
   }
 
-  // DiaryAccounts sub-resource — quando backend expõe
+  /** Contas associadas a um diário (filtra a lista de /diary-accounts pelo diário). */
   listAccounts(diaryId: number): Observable<readonly DiaryAccount[]> {
     if (USE_MOCKS) return of([] as readonly DiaryAccount[]).pipe(delay(MOCK_NETWORK_DELAY_MS));
-    return this.http.get<readonly DiaryAccount[]>(`${this.config.baseUrl}/diary-accounts`, { params: { idDiary: diaryId } as unknown as Record<string, string> });
+    return this.http.get<readonly DiaryAccount[]>(this.diaryAccountsBase).pipe(
+      map((rows) => rows.filter((row) => row.idDiary === diaryId)),
+    );
+  }
+
+  addAccount(payload: CreateDiaryAccountRequest): Observable<DiaryAccount> {
+    if (USE_MOCKS) return throwError(() => new Error('Associação de contas a diários não disponível em modo mock'));
+    return this.http.post<DiaryAccount>(this.diaryAccountsBase, payload);
+  }
+
+  removeAccount(id: number): Observable<unknown> {
+    if (USE_MOCKS) return throwError(() => new Error('Remoção de conta de diário não disponível em modo mock'));
+    return this.http.delete(`${this.diaryAccountsBase}/${id}`);
   }
 }

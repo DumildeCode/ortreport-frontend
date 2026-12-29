@@ -2,6 +2,7 @@
 import { ActivatedRoute, Router } from '@angular/router';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { ReleasesApiService } from '../services/releases-api.service';
+import { JobsApiService } from '../services/jobs-api.service';
 import { ExercisesApiService } from '../services/exercises-api.service';
 import { DiariesApiService } from '../services/diaries-api.service';
 import { DocumentsTypeApiService } from '../services/documents-type-api.service';
@@ -122,7 +123,8 @@ type LoadState<T> = { readonly kind: 'loading'; readonly data?: T; readonly mess
               <button class="btn sm" type="button" (click)="openEdit(detail()!)">Editar</button>
             }
             @if (detail()!.status===0 && canDelete()) {
-              <button class="btn sm danger" type="button" (click)="cancelDraft(detail()!)">Cancelar</button>
+              <button class="btn sm" type="button" (click)="cancelDraft(detail()!)">Cancelar</button>
+              <button class="btn sm danger" type="button" (click)="deleteDraft(detail()!)"><i class="fa-solid fa-trash"></i> Eliminar</button>
             }
             @if (detail()!.status===0 && canApprove()) {
               <button class="btn sm primary" type="button" (click)="confirmRelease(detail()!)" [disabled]="(detailLines().length < 2) || (balance() && !balance()!.balanced)">Confirmar</button>
@@ -224,6 +226,7 @@ type LoadState<T> = { readonly kind: 'loading'; readonly data?: T; readonly mess
 })
 export class LancamentosPage implements OnInit {
   private readonly releasesApi = inject(ReleasesApiService);
+  private readonly jobsApi = inject(JobsApiService);
   private readonly exercisesApi = inject(ExercisesApiService);
   private readonly diariesApi = inject(DiariesApiService);
   private readonly docTypesApi = inject(DocumentsTypeApiService);
@@ -385,6 +388,9 @@ export class LancamentosPage implements OnInit {
         if (prefetchDetailId !== null) {
           this.releasesApi.getById(prefetchDetailId).subscribe({ next: (r) => this.openDetail(r) });
         }
+        // Recarregar depois dos exercícios carregarem: o reload inicial em ngOnInit
+        // corre antes de selectedExerciseId existir e devolvia lista vazia.
+        this.reload();
       },
     });
     this.diariesApi.list().subscribe({ next: (d) => this.diaries.set(d) });
@@ -616,6 +622,13 @@ export class LancamentosPage implements OnInit {
     });
   }
 
+  deleteDraft(r: Release): void {
+    this.releasesApi.delete(r.id).subscribe({
+      next: () => { this.closeDetail(); this.reload(); },
+      error: (err: unknown) => this.listState.set({ kind: 'error', message: this.toMessage(err) }),
+    });
+  }
+
   cancelDraft(r: Release): void {
     this.releasesApi.cancel(r.id).subscribe({
       next: () => { this.closeDetail(); this.reload(); },
@@ -638,7 +651,7 @@ export class LancamentosPage implements OnInit {
     const max = 30;
     const interval = window.setInterval(() => {
       attempts++;
-      this.releasesApi.getJob(jobId).subscribe({
+      this.jobsApi.getJob(jobId).subscribe({
         next: (job) => {
           const s = (job.status ?? '').toUpperCase();
           if (s === 'COMPLETED' || s === 'FAILED') {
@@ -649,7 +662,7 @@ export class LancamentosPage implements OnInit {
               this.reload();
               window.setTimeout(() => this.jobState.set(null), 4000);
             } else {
-              this.jobState.set({ state: 'FAILED', title: 'Falha na confirmação', message: job.message ?? 'Erro no processamento.', jobId });
+              this.jobState.set({ state: 'FAILED', title: 'Falha na confirmação', message: job.error ?? 'Erro no processamento.', jobId });
             }
           } else {
             this.jobState.set({ state: 'PROCESSING', title: 'Confirmação em processamento…', message: `Tentativa ${attempts}/${max}`, jobId });
