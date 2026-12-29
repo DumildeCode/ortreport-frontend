@@ -92,7 +92,7 @@ export default function Pricing() {
         </div>
 
         {/* CARROSSEL MOBILE */}
-        <div className="lg:hidden relative flex items-center justify-center">
+        <div className="lg:hidden relative flex items-center justify-center" {...revealAttrs('up-50', 0, 700)}>
           <button
             type="button"
             aria-label="Plano anterior"
@@ -109,7 +109,7 @@ export default function Pricing() {
             >
               {plans.map((plan, index) => (
                 <div key={index} className="flex-shrink-0 w-full px-2">
-                  <div className={cardClassName} {...revealAttrs('up-50', index * 100, 700)}>
+                  <div className={cardClassName}>
                     <div className="p-6 sm:p-8">
                       <div className="flex items-center justify-between mb-4">
                         <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100" style={{ fontSize: '16px' }}>{plan.title}</h3>
