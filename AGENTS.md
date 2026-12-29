@@ -28,6 +28,12 @@
 - `src/app/shared/`: reusable UI (`otp-input` 6-digit, `qr` canvas-local, `toast`, `data-table`, etc.).
 - `template/` (css/style.css, js/script.js, assets) is design source of truth — adapt, don't rebuild from scratch; tokens in `src/styles.scss` (`--blue`, `--surface`, `--border`, etc.). `public/` mapped via `angular.json` assets (`public/**` → `/`).
 
+## Regras obrigatórias de qualidade
+
+- **Tipagem estática obrigatória**: proibida tipagem dinâmica (`any`, `as any`, `@ts-ignore`, `Object`, `Record<string,any>`); todas as variáveis, parâmetros, retornos, signals e observables devem ter tipo estático preciso. Usar `unknown` + type guard quando o valor vier de fora.
+- **`LIMIT` obrigatório em queries**: qualquer chamada de listagem/consulta à API deve enviar/validar limites explícitos (`page`/`pageSize`/`limit`); não consumir listas sem limite definido.
+- **Erros e retornos documentados por rota**: contratos de API e erros devem ser tipados e documentados com o DTO/schema específico; proibido tratar respostas genéricas ou sem tipo.
+
 ## TypeScript / Style
 - `strict:true` + `noImplicitAny`, `strictNullChecks`, `strictTemplates` — **ZERO `any`** (`any`, `as any`, `@ts-ignore`, `Object`, `Function`, `Record<string,any>`, `Observable<any>` all forbidden). Use `unknown` + type guard → concrete type. Cast `event.target as HTMLInputElement` is allowed; silencing cast is not.
 - Prettier enforced (`.prettierrc`), EditorConfig 2 spaces. SCSS `inlineStyleLanguage`.

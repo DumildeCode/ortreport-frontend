@@ -5,7 +5,7 @@ import type { PgcaIncomeStatementNature } from '../../models/pgca-income-stateme
   selector: 'app-pgca-income-nature',
   standalone: true,
   template: `
-    <div style="font-family: Inter, sans-serif; font-size:11px">
+    <div style="font-family: Inter, sans-serif; font-size:11px; overflow-x:auto; max-width:100%">
       <div style="text-align:center; margin-bottom:10px">
         <div style="font-weight:800">{{ statement.entity }} — Demonstração de Resultados por Natureza</div>
         <div style="font-size:9px; opacity:.6">{{ statement.period }} · {{ statement.currency }} — {{ statement.unit }}</div>

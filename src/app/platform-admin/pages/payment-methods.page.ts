@@ -13,7 +13,7 @@ import { PaymentMethodCardComponent } from '../components/payment-method-card.co
     @if (loading()) {
       <div class="card"><div class="skeleton sk-line"></div></div>
     } @else {
-      <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px">
+      <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); gap:16px">
         @for (m of methods(); track m.type) {
           <app-payment-method-card [method]="m" (toggle)="toggle($event)" />
         }

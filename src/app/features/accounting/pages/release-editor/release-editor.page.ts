@@ -58,6 +58,7 @@ type AiLineState =
   imports: [ReactiveFormsModule, DecimalPipe, PageHeaderComponent, AccountingContextBarComponent, BalanceCardComponent, AccountAutocompleteComponent],
   styles: [`
     .editor-layout { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
+    .editor-layout > * { min-width: 0; }
     .ai-panel { position: static; }
     @media (min-width: 1024px) {
       .editor-layout { grid-template-columns: 1fr 340px; gap: 12px; }
@@ -75,7 +76,7 @@ type AiLineState =
   template: `
     <app-page-header title="Novo Movimento" moduleLabel="Contabilidade" description="Página completa de trabalho contabilístico — IA em tempo real" />
     
-    <div style="display:flex; gap:6px; align-items:center; margin-bottom:10px">
+    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:10px">
       <button class="btn sm" type="button" (click)="goBack()"><i class="fa-solid fa-arrow-left"></i> Voltar para Movimentos</button>
       <span class="badge amber">RASCUNHO</span>
       <span class="mini">Contabilidade &gt; Movimentos &gt; Novo Movimento</span>
@@ -172,7 +173,7 @@ type AiLineState =
 
           <app-balance-card [data]="balance()" [lineCount]="linesArray.length" hint="Totais actualizados em tempo real; o equilíbrio é verificado ao confirmar." />
 
-        <div style="position:sticky; bottom:0; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px; display:flex; gap:8px; justify-content:flex-end; margin-top:12px; z-index:10">
+        <div style="position:sticky; bottom:0; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px; display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; margin-top:12px; z-index:10">
           <button class="btn" type="button" (click)="goBack()">Cancelar</button>
           <button class="btn primary" type="button" (click)="saveDraft()" [disabled]="!canSave() || saving()">{{ saving() ? 'A guardar...' : 'Guardar rascunho' }}</button>
           <button class="btn primary" type="button" (click)="confirm()" [disabled]="!canConfirm() || confirming()" style="background:var(--green); border-color:var(--green)">{{ confirming() ? 'A confirmar...' : 'Confirmar lançamento' }}</button>

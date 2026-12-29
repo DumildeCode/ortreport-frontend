@@ -12,7 +12,7 @@ export interface AccountMovementsFilterValue {
   standalone: true,
   template: `
     <div class="card" style="display:flex; gap:12px; align-items:end; flex-wrap:wrap">
-      <div style="display:flex; flex-direction:column; gap:4px; min-width:160px">
+      <div style="display:flex; flex-direction:column; gap:4px; min-width:min(160px, 100%)">
         <label for="mov-account" style="font-size:11px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; opacity:.7">Conta (PGC)</label>
         <input
           id="mov-account"

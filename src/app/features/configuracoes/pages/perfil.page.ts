@@ -17,11 +17,11 @@ import { FrontendApiError } from '../../../core/errors/api-error.types';
       <h1 style="font-size:22px; font-weight:800; margin-bottom:8px">Meu Perfil</h1>
       <p class="mini" style="margin-bottom:24px">Os seus dados pessoais.</p>
 
-      <div class="card" style="display:flex; gap:16px; align-items:center; padding:20px">
+      <div class="card" style="display:flex; flex-wrap:wrap; gap:16px; align-items:center; padding:20px">
         <div style="width:64px; height:64px; border-radius:16px; background:var(--blue); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:20px; flex-shrink:0">
           {{ session.user()?.avatar ?? 'U' }}
         </div>
-        <div style="flex:1">
+        <div style="flex:1; min-width:0">
           <h3 style="font-size:16px; font-weight:700">{{ session.user()?.name ?? 'Utilizador' }}</h3>
           <p class="mini" style="margin-top:2px">{{ session.user()?.email }}</p>
           <p class="mini" style="margin-top:2px; color:var(--muted)">{{ session.user()?.role }} · {{ session.company()?.name ?? 'Sem empresa' }}</p>
@@ -59,7 +59,7 @@ import { FrontendApiError } from '../../../core/errors/api-error.types';
         @for (c of companyCtx.availableCompanies(); track c.id) {
           <div class="alert-item" style="margin-bottom:8px" [style.border-color]="c.id === companyCtx.activeCompany()?.id ? 'var(--blue)' : ''" [style.background]="c.id === companyCtx.activeCompany()?.id ? 'var(--blue-soft)' : ''">
             <div class="ai-icon" [class]="c.id === companyCtx.activeCompany()?.id ? 'blue' : 'gray'"><i class="fa-solid fa-building"></i></div>
-            <div style="flex:1"><h4>{{ c.name }}</h4><p class="mini">NIF {{ c.nif }} · {{ c.regime }}</p></div>
+            <div style="flex:1; min-width:0"><h4>{{ c.name }}</h4><p class="mini">NIF {{ c.nif }} · {{ c.regime }}</p></div>
             @if (c.id === companyCtx.activeCompany()?.id) { <span class="badge blue">Activa</span> }
           </div>
         }

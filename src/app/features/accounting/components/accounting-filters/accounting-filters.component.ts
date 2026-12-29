@@ -18,7 +18,7 @@ export interface AccountingFilters {
   standalone: true,
   template: `
     <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center">
-      <div class="search-input" style="flex:1; min-width:220px">
+      <div class="search-input">
         <i class="fa-solid fa-magnifying-glass"></i>
         <input type="text" placeholder="Pesquisar número, descrição, documento..." [value]="filters.query" (input)="onQuery($event)" />
       </div>

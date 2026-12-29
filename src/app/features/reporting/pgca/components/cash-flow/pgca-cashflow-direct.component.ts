@@ -5,7 +5,7 @@ import type { PgcaCashFlowDirect } from '../../models/pgca-cashflow.model';
   selector: 'app-pgca-cashflow-direct',
   standalone: true,
   template: `
-    <div style="font-family: Inter, sans-serif; font-size:11px">
+    <div style="font-family: Inter, sans-serif; font-size:11px; overflow-x:auto; max-width:100%">
       <div style="text-align:center; margin-bottom:10px">
         <div style="font-weight:800">{{ cashflow.entity }} — Demonstração de Fluxos de Caixa (Directa)</div>
         <div style="font-size:9px; opacity:.6">{{ cashflow.period }} · {{ cashflow.currency }} — {{ cashflow.unit }}</div>

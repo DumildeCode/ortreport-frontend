@@ -5,7 +5,7 @@ import type { PgcaBalanceSheet } from '../../models/pgca-balance-sheet.model';
   selector: 'app-pgca-balance-sheet',
   standalone: true,
   template: `
-    <div style="font-family: Inter, sans-serif; font-size:11px">
+    <div style="font-family: Inter, sans-serif; font-size:11px; overflow-x:auto; max-width:100%">
       <div style="text-align:center; margin-bottom:12px">
         <div style="font-weight:800; font-size:13px">{{ balance.entity }} — Balanço em {{ balance.period }}</div>
         <div style="font-size:9px; opacity:.6">Moeda: {{ balance.currency }} — Unidade: {{ balance.unit }} — Exercício: {{ balance.exercise }} vs {{ balance.comparativeExercise }}</div>

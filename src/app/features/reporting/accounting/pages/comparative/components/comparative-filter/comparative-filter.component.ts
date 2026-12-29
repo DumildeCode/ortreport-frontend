@@ -12,7 +12,7 @@ export interface ComparativeFilterValue {
   standalone: true,
   template: `
     <div class="card" style="display:flex; gap:16px; align-items:end; flex-wrap:wrap">
-      <div style="display:flex; flex-direction:column; gap:4px; flex:1; min-width:220px">
+      <div style="display:flex; flex-direction:column; gap:4px; flex:1; min-width:min(220px, 100%)">
         <span style="font-size:11px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; opacity:.7">Período actual</span>
         <div style="display:flex; gap:6px; flex-wrap:wrap">
           <button class="btn sm" [class.primary]="current.type === 'MONTHLY'" type="button" (click)="selectCurrent('MONTHLY')">Mês</button>
@@ -23,7 +23,7 @@ export interface ComparativeFilterValue {
         <span class="badge blue" style="align-self:flex-start">{{ current.label }} · {{ current.startDate }} → {{ current.endDate }}</span>
       </div>
 
-      <div style="display:flex; flex-direction:column; gap:4px; flex:1; min-width:220px">
+      <div style="display:flex; flex-direction:column; gap:4px; flex:1; min-width:min(220px, 100%)">
         <span style="font-size:11px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; opacity:.7">Período comparativo</span>
         <div style="display:flex; gap:6px; flex-wrap:wrap">
           <button class="btn sm" [class.violet]="comparative.exercise === 2025" type="button" (click)="selectComparative(2025)">2025</button>

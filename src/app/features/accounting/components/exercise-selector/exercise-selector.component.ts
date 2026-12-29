@@ -6,9 +6,9 @@ import { exerciseStatusLabel, isExerciseOpen } from '../../models/exercise.model
   selector: 'app-exercise-selector',
   standalone: true,
   template: `
-    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; max-width:100%">
       <span class="mini" style="font-weight:700">Exercício:</span>
-      <select [value]="selectedId" (change)="onChange($event)" style="padding:8px 10px; border:1px solid var(--border); border-radius:8px; min-width:220px">
+      <select [value]="selectedId" (change)="onChange($event)" style="padding:8px 10px; border:1px solid var(--border); border-radius:8px; flex:1 1 220px; min-width:0; width:100%; max-width:100%">
         <option value="">— seleccionar —</option>
         @for (e of exercises; track e.id) {
           <option [value]="e.id" [selected]="e.id===selectedId">
@@ -22,6 +22,7 @@ import { exerciseStatusLabel, isExerciseOpen } from '../../models/exercise.model
       }
     </div>
   `,
+  styles: [':host { display: block; min-width: 0; max-width: 100%; }'],
 })
 export class ExerciseSelectorComponent {
   @Input({ required: true }) exercises: readonly Exercise[] = [];
