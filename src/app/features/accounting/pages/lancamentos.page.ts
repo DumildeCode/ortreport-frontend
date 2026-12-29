@@ -699,7 +699,7 @@ export class LancamentosPage implements OnInit {
   fmt(v: number | string): string {
     const n = typeof v === 'string' ? Number(v) : v;
     if (!Number.isFinite(n)) return String(v);
-    return new Intl.NumberFormat('pt-AO', { minimumFractionDigits: 2 }).format(n) + ' Kz';
+    return new Intl.NumberFormat('pt-AO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + ' Kz';
   }
   val(event: Event): string { return (event.target as HTMLInputElement).value; }
   numValSelect(event: Event): number | null {

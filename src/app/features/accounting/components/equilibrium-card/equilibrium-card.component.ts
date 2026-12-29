@@ -35,6 +35,6 @@ export class EquilibriumCardComponent {
   @Input() data: BlanceteEquilibrium | null = null;
 
   fmt(v: number): string {
-    return new Intl.NumberFormat('pt-AO', { minimumFractionDigits: 2 }).format(v) + ' Kz';
+    return new Intl.NumberFormat('pt-AO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v) + ' Kz';
   }
 }

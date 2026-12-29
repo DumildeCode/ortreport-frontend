@@ -195,7 +195,7 @@ export class MoedasPage implements OnInit {
     });
   }
 
-  fmt(v: number): string { return new Intl.NumberFormat('pt-AO', { minimumFractionDigits: 2 }).format(Number(v ?? 0)); }
+  fmt(v: number): string { return new Intl.NumberFormat('pt-AO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(v ?? 0)); }
   val(event: Event): string { return (event.target as HTMLInputElement).value; }
 
   numVal(event: Event): number | null {

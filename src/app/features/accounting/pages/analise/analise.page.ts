@@ -259,7 +259,7 @@ export class AnalisePage implements OnInit {
   }
   fmt(v: number | string): string {
     const n = typeof v === 'string' ? Number(v) : v;
-    return new Intl.NumberFormat('pt-AO', { minimumFractionDigits: 2 }).format(Number.isFinite(n) ? n : 0) + ' Kz';
+    return new Intl.NumberFormat('pt-AO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number.isFinite(n) ? n : 0) + ' Kz';
   }
 
   private messageOf(err: unknown): string {

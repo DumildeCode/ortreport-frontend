@@ -150,6 +150,6 @@ export class ReleaseLinesEditorComponent {
   fmt(v: number | string): string {
     const n = typeof v === 'string' ? Number(v) : v;
     if (!Number.isFinite(n)) return String(v);
-    return new Intl.NumberFormat('pt-AO', { minimumFractionDigits: 2 }).format(n) + ' Kz';
+    return new Intl.NumberFormat('pt-AO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + ' Kz';
   }
 }

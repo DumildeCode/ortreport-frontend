@@ -735,7 +735,7 @@ export class BalancetesPage implements OnInit, OnDestroy {
   }
 
   fmt(v: number | null | undefined): string {
-    return new Intl.NumberFormat('pt-AO', { minimumFractionDigits: 2 }).format(Number(v ?? 0)) + ' Kz';
+    return new Intl.NumberFormat('pt-AO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(v ?? 0)) + ' Kz';
   }
 
   inputValue(event: Event): string {
